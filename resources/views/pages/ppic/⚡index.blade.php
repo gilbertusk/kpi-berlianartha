@@ -156,7 +156,7 @@ new #[Title('Board PPIC')] class extends GuardedPage {
 }; ?>
 
 @php
-    $local = fn ($moment): string => $moment === null ? '—' : app(\App\Modules\Shared\Application\Time\BusinessTime::class)->toBusiness($moment)->format('Y-m-d H:i');
+    $local = fn ($moment): string => $moment === null ? '—' : \App\Support\Ui\DisplayFormat::dateTime($moment, config('app.business_timezone'));
     $counts = collect($this->rows)->countBy(fn (array $row): string => $row['status']?->value ?? \App\Modules\Production\Application\PpicBoard::UNSET);
     $shown = array_slice($this->rows, 0, 200);
 @endphp

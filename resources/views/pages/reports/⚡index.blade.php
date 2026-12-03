@@ -312,7 +312,7 @@ new #[Title('Laporan')] class extends GuardedPage {
                 @if (in_array('red_only', $offered, true))
                     <label class="flex items-center gap-2 self-end pb-2 text-sm">
                         <input type="checkbox" wire:model="redOnly" class="size-4" @disabled(ReportSupport::redThreshold() === null)>
-                        {{ ReportSupport::redThreshold() === null ? __('Hanya KPI merah (ambang belum disetujui, DEC-004)') : __('Hanya KPI di bawah ambang :n', ['n' => ReportSupport::redThreshold()]) }}
+                        {{ ReportSupport::redThreshold() === null ? __('Hanya KPI merah (ambang belum disetujui)') : __('Hanya KPI di bawah ambang :n', ['n' => ReportSupport::redThreshold()]) }}
                     </label>
                 @endif
             </div>
@@ -349,13 +349,13 @@ new #[Title('Laporan')] class extends GuardedPage {
     <section class="flex flex-col gap-3" aria-labelledby="exports-heading" @if ($inFlight) wire:poll.5s="refreshExports" @endif>
         <h2 id="exports-heading" class="text-lg font-semibold text-zinc-900 dark:text-white">{{ __('Ekspor saya') }}</h2>
         <p class="text-sm text-zinc-600 dark:text-zinc-400">
-            {{ __('File ekspor disimpan :hours jam lalu dihapus. Ini batas teknis, bukan kebijakan retensi data (DEC-010). Setiap unduhan tercatat di audit.', ['hours' => config('reports.retention_hours')]) }}
+            {{ __('File ekspor disimpan :hours jam lalu dihapus. Ini batas teknis, bukan kebijakan retensi data perusahaan (belum diputuskan). Setiap unduhan tercatat di audit.', ['hours' => config('reports.retention_hours')]) }}
         </p>
 
         <x-ui.table-shell :caption="__('Ekspor yang Anda minta')" :columns="[__('Diminta'), __('Laporan'), __('Format'), __('Filter'), __('Status'), __('Baris'), __('Berlaku sampai'), __('Aksi')]">
             @foreach ($this->exports as $export)
                 <tr wire:key="export-{{ $export->public_id }}">
-                    <td class="px-4 py-3 whitespace-nowrap text-xs">{{ $export->created_at->setTimezone($zone)->format('Y-m-d H:i') }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($export->created_at, $zone) }}</td>
                     <th scope="row" class="px-4 py-3 text-start font-medium">{{ $reportOptions[$export->report_key] ?? $export->report_key }}</th>
                     <td class="px-4 py-3">{{ $export->format->label() }}</td>
                     <td class="px-4 py-3 font-mono text-xs">{{ collect($export->filters)->except('period')->map(fn ($value, $name) => $name.'='.$value)->implode('; ') ?: '—' }}</td>
@@ -366,7 +366,7 @@ new #[Title('Laporan')] class extends GuardedPage {
                         @endif
                     </td>
                     <td class="px-4 py-3">{{ $export->rows_written }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-xs">{{ $export->expires_at?->setTimezone($zone)->format('Y-m-d H:i') ?? '—' }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($export->expires_at, $zone) }}</td>
                     <td class="px-4 py-3">
                         @if ($export->isDownloadableAt(now()->toImmutable()))
                             <x-ui.button variant="secondary" wire:click="download('{{ $export->public_id }}')">{{ __('Unduh') }}<span class="sr-only"> {{ $export->file_name }}</span></x-ui.button>

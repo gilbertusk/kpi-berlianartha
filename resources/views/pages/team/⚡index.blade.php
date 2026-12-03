@@ -187,7 +187,7 @@ new #[Title('Halaman team')] class extends GuardedPage {
             </x-ui.alert>
         @else
             <p class="text-sm text-zinc-700 dark:text-zinc-300">
-                {{ __('Periode berjalan: :code (:status).', ['code' => $period->code, 'status' => $period->status->label()]) }}
+                {{ __('Periode berjalan: :code · :status.', ['code' => $period->code, 'status' => $period->status->label()]) }}
                 <a href="{{ route('actuals.entry', $period) }}" wire:navigate class="{{ $link }}">{{ __('Verifikasi atau minta revisi aktual (tolak dengan alasan)') }}</a>
             </p>
         @endif
@@ -220,7 +220,7 @@ new #[Title('Halaman team')] class extends GuardedPage {
         </x-ui.table-shell>
 
         @if ($memberNumber !== '' && $this->canCoach)
-            <x-ui.panel :title="__('Coaching notes — :number', ['number' => $memberNumber])" :description="__('Data terbatas (DEC-011 belum disetujui): hanya penulis dan Team Leader team ini yang dapat membaca. Catatan tidak dapat diubah atau dihapus.')">
+            <x-ui.panel :title="__('Coaching notes — :number', ['number' => $memberNumber])" :description="__('Data terbatas (aturan akses belum disetujui HR): hanya penulis dan Team Leader team ini yang dapat membaca. Catatan tidak dapat diubah atau dihapus.')">
                 <form wire:submit="addCoachingNote" class="grid gap-4">
                     <x-ui.textarea name="coachingNote" :label="__('Catatan baru')" required wire:model="coachingNote" />
                     <div><x-ui.button type="submit" wire:loading.attr="disabled" wire:target="addCoachingNote">{{ __('Simpan catatan') }}</x-ui.button></div>
@@ -244,16 +244,16 @@ new #[Title('Halaman team')] class extends GuardedPage {
                 @foreach ($this->scorecard['lines'] as $line)
                     <tr wire:key="line-{{ $line->id }}">
                         <th scope="row" class="px-4 py-3 text-start font-medium">{{ $line->kpi_name }} <span class="block font-mono text-xs font-normal">{{ $line->kpi_code }}</span></th>
-                        <td class="px-4 py-3">{{ $line->weight }}</td>
-                        <td class="px-4 py-3">{{ $line->target_value ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ $line->measured_value ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->weight) }}</td>
+                        <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->target_value) }}</td>
+                        <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->measured_value) }}</td>
                         <td class="px-4 py-3">{{ $line->data_status->label() }}</td>
-                        <td class="px-4 py-3">{{ $line->kpi_score ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->kpi_score) }}</td>
                     </tr>
                 @endforeach
 
                 <x-slot:empty>
-                    <x-ui.empty-state :title="__('Scorecard team belum dihitung')" :description="__('Target versus aktual diambil dari perhitungan scorecard team. Skor resmi memerlukan aturan scorecard yang disetujui (DEC-004).')" />
+                    <x-ui.empty-state :title="__('Scorecard team belum dihitung')" :description="__('Target versus aktual diambil dari perhitungan scorecard team. Skor resmi menunggu aturan penilaian disetujui manajemen.')" />
                 </x-slot:empty>
             </x-ui.table-shell>
         @endif

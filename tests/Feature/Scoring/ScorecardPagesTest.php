@@ -96,7 +96,7 @@ test('the reconciliation list shows only scorecards in scope', function (): void
     Livewire::actingAs($this->scenario->hr())->test('pages::scorecards.period', ['period' => $this->period])
         ->assertSee('test-only@1')
         ->set('search', 'W-00')
-        ->assertSee(['W-001', 'W-002', '101.3000', 'Band uji 4'])
+        ->assertSee(['W-001', 'W-002', '101,3', 'Band uji 4'])
         ->set('search', '')
         ->set('state', 'complete')
         ->assertSee(['W-001', 'AR-001', 'PROD-WOVEN'])
@@ -135,13 +135,14 @@ test('HR calculates from the page with a reason; nobody else can, even with a fo
 test('without an approved policy the page explains the block and calculating is refused', function (): void {
     Livewire::actingAs($this->scenario->hr())->test('pages::scorecards.period', ['period' => $this->period])
         ->assertSee('Perhitungan skor resmi diblokir')
-        ->assertSee('DEC-004')
+        ->assertSee('belum disetujui manajemen')
+        ->assertDontSee('DEC-004')
         ->assertDontSee('Hitung scorecard')
         ->set('reason', 'Paksa')
         ->call('calculate')
         ->assertHasErrors('action');
 
-    $this->actingAs($this->scenario->hr())->get(route('scorecards.index'))->assertOk()->assertSee('DEC-004 belum disetujui');
+    $this->actingAs($this->scenario->hr())->get(route('scorecards.index'))->assertOk()->assertSee('aturan penilaian belum disetujui manajemen')->assertDontSee('DEC-004');
 
     expect(ScorecardCalculation::query()->count())->toBe(0);
 });
@@ -150,7 +151,8 @@ test('the scorecard page shows each KPI line, its source entries, and older calc
     calculatedScenario($this->scenario);
 
     Livewire::actingAs($this->scenario->staff)->test('pages::scorecards.show', ['period' => $this->period, 'assignment' => $this->scenario->assignment('W-001')->public_id])
-        ->assertSee(['SC-QUALITY', 'SC-TEAM', '57.3000', '44.0000', '101.3000', 'Band uji 4', 'test-only@1'])
+        ->assertSee(['SC-QUALITY', 'SC-TEAM', '57,3', '44', '101,3', 'Band uji 4', 'test-only@1'])
+        ->assertDontSee('101.3000')
         ->call('showLine', 1)
         ->assertSee('Entri aktual yang dipertimbangkan')
         ->assertSee('Dipakai')
@@ -168,7 +170,7 @@ test('the scorecard page shows each KPI line, its source entries, and older calc
 
     Livewire::actingAs($this->scenario->hr())->test('pages::scorecards.show', ['period' => $this->period, 'assignment' => $this->scenario->assignment('W-002')->public_id])
         ->assertDontSee('Data atau aturan berubah sejak perhitungan ini')
-        ->assertSee('98.0000')
+        ->assertSee('98')
         ->set('sequence', 1)
         ->assertSee('Anda melihat perhitungan lama (#1)')
         ->assertSee('Missing — ditahan sampai data tersedia');

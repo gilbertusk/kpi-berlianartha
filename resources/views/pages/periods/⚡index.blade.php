@@ -148,7 +148,7 @@ new #[Title('Periode penilaian')] class extends GuardedPage {
                 <td class="px-4 py-3 font-mono text-xs">{{ $period->code }}</td>
                 <td class="px-4 py-3">{{ $period->name }}</td>
                 <td class="px-4 py-3">{{ $period->period_type->label() }}</td>
-                <td class="px-4 py-3 whitespace-nowrap">{{ $period->starts_on }} — {{ $period->ends_on }}</td>
+                <td class="px-4 py-3 whitespace-nowrap">{{ \App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on) }}</td>
                 <td class="px-4 py-3">{{ $period->scopeUnit->code }}</td>
                 <td class="px-4 py-3">@include('pages.periods.partials.status-badge', ['status' => $period->status])</td>
                 <td class="px-4 py-3">
@@ -167,7 +167,7 @@ new #[Title('Periode penilaian')] class extends GuardedPage {
     {{ $this->rows->links() }}
 
     @if ($this->canCreate)
-        <x-ui.panel :title="__('Buat periode')" :description="__('Tanggal mulai dan akhir bersifat inklusif dalam zona waktu bisnis. Deadline bersifat opsional; nilai SLA belum diputuskan (DEC-009) sehingga tidak ada nilai bawaan.')">
+        <x-ui.panel :title="__('Buat periode')" :description="__('Tanggal mulai dan akhir bersifat inklusif dalam zona waktu bisnis. Deadline bersifat opsional; batas waktu standar belum diputuskan sehingga tidak ada nilai bawaan.')">
             <form wire:submit="create" class="grid gap-4 sm:grid-cols-2">
                 <x-ui.input name="newCode" :label="__('Kode periode')" required :hint="__('Contoh: 2026-11')" wire:model="newCode" />
                 <x-ui.input name="newName" :label="__('Nama periode')" required wire:model="newName" />

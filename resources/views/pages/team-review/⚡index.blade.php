@@ -276,7 +276,7 @@ new #[Title('Daily team review')] class extends GuardedPage {
     </section>
 
     @if ($this->canManage)
-        <x-ui.panel :title="__('Catat masalah')" :description="__('Masalah wajib diisi. Referensi work order, mesin, shift, atau customer berupa teks karena master datanya belum ditetapkan (DEC-016).')">
+        <x-ui.panel :title="__('Catat masalah')" :description="__('Masalah wajib diisi. Referensi work order, mesin, shift, atau customer berupa teks karena data induknya belum ditetapkan.')">
             <form wire:submit="recordIssue" class="grid gap-4 sm:grid-cols-2">
                 <x-ui.select name="unit" :label="__('Team')" :placeholder="__('Pilih team')" :options="$this->unitOptions" required wire:model="unit" />
                 <x-ui.input name="reviewDate" type="date" :label="__('Tanggal review')" required wire:model="reviewDate" />

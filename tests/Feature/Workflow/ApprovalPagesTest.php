@@ -9,6 +9,7 @@ use App\Modules\Workflow\Domain\ReviewState;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ApprovalStageBypass;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\CorrectionRequest;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardCalibration;
+use App\Support\Ui\DisplayFormat;
 use Livewire\Livewire;
 use Tests\Support\AccessFixtures;
 use Tests\Support\WorkflowScenario;
@@ -111,8 +112,8 @@ test('HR calibrates on the page and the calculated score stays visible next to t
         ->set('calibrationReason', 'Hasil forum kalibrasi')
         ->call('calibrate')
         ->assertHasNoErrors()
-        ->assertSee('90.0000')
-        ->assertSee($review->calculation->final_score)
+        ->assertSee('90')
+        ->assertSee(DisplayFormat::number($review->calculation->final_score))
         ->assertSee('Hasil forum kalibrasi');
 
     expect(ScorecardCalibration::query()->where('scorecard_review_id', $review->id)->firstOrFail()->is_adjusted)->toBeTrue();

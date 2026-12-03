@@ -95,6 +95,6 @@ Step 02 **sengaja tidak** membuat folder/class kosong untuk modul tersebut. Fold
 
 ## 5. Technical debt yang dicatat
 
-- Bahasa UI belum diputuskan: halaman Step 02 berbahasa Indonesia, sedangkan halaman auth/settings starter kit masih bahasa Inggris dan `APP_LOCALE=en` (atribut `lang="en"`). Keputusan bahasa dan file `lang/` diperlukan sebelum UAT (WCAG 3.1.1).
+- Bahasa UI: sejak 3 Desember 2026 `APP_LOCALE=id` (fallback `en`). Teks starter kit auth/settings diterjemahkan di `lang/id.json`, pesan bawaan Laravel di `lang/id/`. Tampilan angka/tanggal memakai `App\Support\Ui\DisplayFormat` (koma desimal, maksimal 2 digit; `1 Nov 2026`). Input, validasi, impor, ekspor, dan data tersimpan tetap memakai format kanonis (titik desimal, `YYYY-MM-DD`); halaman pengisian aktual menampilkan target dalam format titik yang sama dengan input. Istilah status dari PRD (Draft, Review, Locked, dll.) dipertahankan dengan keterangan singkat berbahasa Indonesia. Logo di aplikasi adalah ikon KPI netral sampai logo resmi perusahaan diserahkan.
 - Test bawaan starter kit (`tests/Feature/Auth`, `tests/Feature/Settings`) masih bergaya kelas PHPUnit; test baru memakai sintaks Pest. Konversi otomatis `pest --drift` gagal di Windows.
 - Driver S3 (`league/flysystem-aws-s3-v3`) dan `phpredis` tersedia sejak Step 03 (phpredis di image Docker); disk khusus evidence/export dan aturan upload diputuskan pada Step 08.

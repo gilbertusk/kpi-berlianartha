@@ -17,6 +17,7 @@ use App\Modules\TeamReview\Application\ActionDraft;
 use App\Modules\TeamReview\Application\IssueDraft;
 use App\Modules\TeamReview\Application\TeamReviewService;
 use App\Modules\Workflow\Application\CorrectionService;
+use App\Support\Ui\DisplayFormat;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Config;
@@ -57,7 +58,7 @@ test('the scorecard report equals the stored calculations and the scorecard page
             ->and($row['Status approval'])->toBe('Menunggu review');
 
         // The same figure is on the scorecard page.
-        $this->actingAs($hr)->get(route('scorecards.show', [$this->scenario->period, $this->scenario->scorecards->assignment($subject)->public_id]))->assertSee($calculation->final_score);
+        $this->actingAs($hr)->get(route('scorecards.show', [$this->scenario->period, $this->scenario->scorecards->assignment($subject)->public_id]))->assertSee(DisplayFormat::number($calculation->final_score));
     }
 
     // Calibration changes the score that counts, never the calculated one.

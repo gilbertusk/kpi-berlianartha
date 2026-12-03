@@ -143,7 +143,7 @@ new #[Title('Template scorecard')] class extends GuardedPage {
         @endforeach
 
         <x-slot:empty>
-            <x-ui.empty-state :title="__('Belum ada template')" :description="__('Template dibuat oleh HR Performance. Bobot draft PRD belum disetujui (DEC-003).')" />
+            <x-ui.empty-state :title="__('Belum ada template')" :description="__('Template dibuat oleh HR Performance. Bobot di PRD masih draft dan belum disetujui.')" />
         </x-slot:empty>
     </x-ui.table-shell>
 

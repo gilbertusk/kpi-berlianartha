@@ -18,15 +18,18 @@ enum PeriodStatus: string
     case Finalized = 'finalized';
     case Locked = 'locked';
 
+    /**
+     * PRD §6.3 status name with a short Indonesian explanation.
+     */
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
+            self::Draft => 'Draft (persiapan)',
             self::Open => 'Open (penetapan target)',
             self::InProgress => 'In progress (pengisian aktual)',
-            self::Review => 'Review',
-            self::Finalized => 'Finalized',
-            self::Locked => 'Locked',
+            self::Review => 'Review (persetujuan)',
+            self::Finalized => 'Finalized (siap dikunci)',
+            self::Locked => 'Locked (terkunci)',
         };
     }
 

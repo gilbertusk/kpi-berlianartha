@@ -83,7 +83,7 @@ test('HR, employee, team leader, manager, HR, and Management take one scorecard 
 
     $page = BrowserJourney::open(route('approvals.period', $period))->assertSee('Semua pemeriksaan lulus');
     BrowserJourney::acceptConfirmations($page);
-    $page->press('Lanjutkan ke Review')->waitForText('Periode berpindah ke status Review.');
+    $page->assertSee('Lanjutkan ke Review (persetujuan)')->click('[data-test=advance-period]')->waitForText('Periode berpindah ke status Review (persetujuan).');
     expect($period->refresh()->status)->toBe(PeriodStatus::Review);
 
     // Manager review, HR calibration, Management final approval of W-001.
@@ -105,9 +105,9 @@ test('HR, employee, team leader, manager, HR, and Management take one scorecard 
     $this->actingAs($scenario->hr());
     $page = BrowserJourney::open(route('approvals.period', $period));
     BrowserJourney::acceptConfirmations($page);
-    $page->press('Lanjutkan ke Finalized')->waitForText('Periode berpindah ke status Finalized.');
+    $page->assertSee('Lanjutkan ke Finalized (siap dikunci)')->click('[data-test=advance-period]')->waitForText('Periode berpindah ke status Finalized (siap dikunci).');
     BrowserJourney::acceptConfirmations($page);
-    $page->press('Kunci periode')->waitForText('Periode berpindah ke status Locked.');
+    $page->press('Kunci periode')->waitForText('Periode berpindah ke status Locked (terkunci).');
     expect($period->refresh()->status)->toBe(PeriodStatus::Locked);
 
     // A locked actual cannot be edited in place.

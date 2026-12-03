@@ -20,8 +20,8 @@ return [
         ['label' => 'Aktual', 'route' => 'actuals.index', 'icon' => 'pencil-square', 'ability' => 'actuals.view'],
         ['label' => 'Scorecard', 'route' => 'scorecards.index', 'icon' => 'presentation-chart-line', 'ability' => 'scorecards.view'],
         ['label' => 'Approval', 'route' => 'approvals.index', 'icon' => 'check-badge', 'ability' => 'approvals.view'],
-        ['label' => 'Team', 'route' => 'team.index', 'icon' => 'user-group', 'ability' => 'team.view'],
-        ['label' => 'Team Review', 'route' => 'team-review.index', 'icon' => 'clipboard-document-check', 'ability' => 'team-review.view'],
+        ['label' => 'Tim', 'route' => 'team.index', 'icon' => 'user-group', 'ability' => 'team.view'],
+        ['label' => 'Tinjauan Harian Tim', 'route' => 'team-review.index', 'icon' => 'clipboard-document-check', 'ability' => 'team-review.view'],
         ['label' => 'Piutang', 'route' => 'accounting.index', 'icon' => 'banknotes', 'ability' => 'accounting.view'],
         ['label' => 'Board PPIC', 'route' => 'ppic.index', 'icon' => 'view-columns', 'ability' => 'ppic.view'],
         ['label' => 'Produksi', 'route' => 'production.index', 'icon' => 'cube', 'ability' => 'production.view'],
@@ -29,8 +29,8 @@ return [
         ['label' => 'Catatan Operasional', 'route' => 'operations.index', 'icon' => 'clipboard-document-list', 'ability' => 'operations.view'],
         ['label' => 'Integrasi', 'route' => 'integrations.index', 'icon' => 'arrows-right-left', 'ability' => 'integrations.view'],
         ['label' => 'Notifikasi', 'route' => 'notifications.index', 'icon' => 'bell', 'ability' => null],
-        ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'document-chart-bar', 'ability' => 'reports.view'],
-        ['label' => 'Administration', 'route' => 'administration.index', 'icon' => 'cog-6-tooth', 'ability' => 'administration.view'],
+        ['label' => 'Laporan', 'route' => 'reports.index', 'icon' => 'document-chart-bar', 'ability' => 'reports.view'],
+        ['label' => 'Administrasi', 'route' => 'administration.index', 'icon' => 'cog-6-tooth', 'ability' => 'administration.view'],
     ],
 
 ];

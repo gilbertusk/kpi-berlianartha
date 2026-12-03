@@ -151,7 +151,7 @@ final readonly class ScoringService
         }
 
         if ($policy === null) {
-            throw new BusinessRuleViolation('scoring_policy_not_approved', 'Aturan scorecard (data terlambat, bobot KPI N/A, pembulatan, dan rating band) belum disetujui (DEC-004). Perhitungan skor resmi diblokir.');
+            throw new BusinessRuleViolation('scoring_policy_not_approved', 'Aturan scorecard (data terlambat, bobot KPI N/A, pembulatan, dan rating band) belum disetujui manajemen. Perhitungan skor resmi diblokir.');
         }
 
         return $policy;

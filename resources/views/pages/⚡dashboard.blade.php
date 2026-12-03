@@ -236,7 +236,7 @@ new #[Title('Dashboard')] class extends GuardedPage {
 @php
     $period = $this->period;
     $sections = $this->sections;
-    $periodOptions = $this->periods->mapWithKeys(fn ($item) => [$item->code => $item->code.' — '.$item->name.' ('.$item->status->label().')'])->all();
+    $periodOptions = $this->periods->mapWithKeys(fn ($item) => [$item->code => $item->code.' — '.$item->name.' · '.$item->status->label()])->all();
     $stateLabels = ['missing' => __('Belum diisi'), 'draft' => __('Draft'), 'submitted' => __('Menunggu verifikasi'), 'rejected' => __('Ditolak'), 'verified' => __('Terverifikasi')];
     $stateTones = ['missing' => 'warning', 'draft' => 'neutral', 'submitted' => 'info', 'rejected' => 'danger', 'verified' => 'success'];
     $link = 'font-medium text-brand-800 underline hover:no-underline dark:text-brand-200';
@@ -251,7 +251,7 @@ new #[Title('Dashboard')] class extends GuardedPage {
         </x-ui.alert>
     @else
         <form wire:submit.prevent class="grid gap-4 sm:grid-cols-2" aria-label="{{ __('Pilih periode') }}">
-            <x-ui.select name="periodCode" :label="__('Periode')" :options="$periodOptions" wire:model.live="periodCode" :placeholder="$period->code.' — '.$period->name.' ('.$period->status->label().')'" />
+            <x-ui.select name="periodCode" :label="__('Periode')" :options="$periodOptions" wire:model.live="periodCode" :placeholder="$period->code.' — '.$period->name.' · '.$period->status->label()" />
         </form>
     @endif
 
@@ -310,7 +310,7 @@ new #[Title('Dashboard')] class extends GuardedPage {
                     </tr>
                 @endforeach
                 <x-slot:empty>
-                    <x-ui.empty-state :title="__('Belum ada rating')" :description="__('Rating muncul setelah scorecard dihitung lengkap dengan aturan scorecard yang disetujui (DEC-004).')" />
+                    <x-ui.empty-state :title="__('Belum ada rating')" :description="__('Rating muncul setelah scorecard dihitung lengkap dengan aturan penilaian yang disetujui manajemen.')" />
                 </x-slot:empty>
             </x-ui.table-shell>
 
@@ -318,8 +318,8 @@ new #[Title('Dashboard')] class extends GuardedPage {
                 @foreach ($cards['trend'] as $row)
                     <tr wire:key="trend-{{ $row['assignment']->public_id }}">
                         <th scope="row" class="px-4 py-3 text-start font-medium">{{ $row['assignment']->subject_name }} <span class="font-mono text-xs font-normal">{{ $row['assignment']->subject_code }}</span></th>
-                        <td class="px-4 py-3 font-semibold">{{ $row['current'] ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ $row['previous'] ?? '—' }}@if ($row['previous_period']) <span class="text-xs">({{ $row['previous_period'] }})</span>@endif</td>
+                        <td class="px-4 py-3 font-semibold">{{ \App\Support\Ui\DisplayFormat::number($row['current'] ?? null) }}</td>
+                        <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($row['previous'] ?? null) }}@if ($row['previous_period']) <span class="text-xs">({{ $row['previous_period'] }})</span>@endif</td>
                         <td class="px-4 py-3">{{ $row['change'] ?? '—' }}</td>
                         <td class="px-4 py-3"><a href="{{ route('scorecards.show', [$period, $row['assignment']->public_id]) }}" wire:navigate class="{{ $link }}">{{ __('Buka') }}<span class="sr-only"> {{ $row['assignment']->subject_code }}</span></a></td>
                     </tr>
@@ -331,7 +331,7 @@ new #[Title('Dashboard')] class extends GuardedPage {
 
             @if ($cards['threshold'] === null)
                 <x-ui.alert variant="info" :title="__('KPI merah belum dapat ditampilkan')">
-                    {{ __('Ambang skor yang menandai KPI sebagai merah belum disetujui (DEC-004). Sistem tidak memakai ambang bawaan.') }}
+                    {{ __('Batas skor untuk menandai KPI merah masih menunggu keputusan manajemen. Sistem tidak memakai batas bawaan.') }}
                 </x-ui.alert>
             @else
                 <x-ui.table-shell :caption="__('KPI dengan skor di bawah :threshold', ['threshold' => $cards['threshold']])" :columns="[__('Subjek'), __('KPI'), __('Target'), __('Nilai terukur'), __('Skor KPI'), __('Detail')]">
@@ -339,9 +339,9 @@ new #[Title('Dashboard')] class extends GuardedPage {
                         <tr wire:key="red-{{ $line->id }}">
                             <th scope="row" class="px-4 py-3 text-start font-medium">{{ $line->calculation->assignment->subject_name }} <span class="font-mono text-xs font-normal">{{ $line->calculation->assignment->subject_code }}</span></th>
                             <td class="px-4 py-3">{{ $line->kpi_name }} <span class="font-mono text-xs">{{ $line->kpi_code }}</span></td>
-                            <td class="px-4 py-3">{{ $line->target_value ?? '—' }}</td>
-                            <td class="px-4 py-3">{{ $line->measured_value ?? '—' }}</td>
-                            <td class="px-4 py-3"><x-ui.status-badge status="danger">{{ $line->kpi_score }}</x-ui.status-badge></td>
+                            <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->target_value) }}</td>
+                            <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->measured_value) }}</td>
+                            <td class="px-4 py-3"><x-ui.status-badge status="danger">{{ \App\Support\Ui\DisplayFormat::number($line->kpi_score) }}</x-ui.status-badge></td>
                             <td class="px-4 py-3"><a href="{{ route('scorecards.show', [$period, $line->calculation->assignment->public_id]) }}" wire:navigate class="{{ $link }}">{{ __('Buka') }}<span class="sr-only"> {{ $line->kpi_code }}</span></a></td>
                         </tr>
                     @endforeach

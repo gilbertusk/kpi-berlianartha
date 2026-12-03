@@ -41,7 +41,7 @@ test('the pages open only for production, PPIC, and company-wide readers', funct
         ->assertSee('Formula KPI produksi belum disetujui');
 
     config(['production.shift_calendars' => []]);
-    $this->actingAs($this->woven)->get(route('production.index'))->assertSee('Belum ada kalender shift yang disetujui (DEC-015)');
+    $this->actingAs($this->woven)->get(route('production.index'))->assertSee('Belum ada kalender shift yang disetujui')->assertDontSee('DEC-015');
 });
 
 test('a team imports, commits, and reconciles a batch on the page; other teams never see it', function (): void {

@@ -30,6 +30,7 @@ use App\Modules\Workflow\Domain\CorrectionStatus;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\CorrectionRequest;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReview;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReviewDecision;
+use App\Support\Ui\DisplayFormat;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -173,8 +174,9 @@ final readonly class DashboardQuery
 
             if ($now !== null && $before !== null) {
                 $delta = BigDecimal::of($now)->minus($before);
-                $amount = (string) $delta->abs()->toScale(4);
-                $change = match ($delta->getSign()) {
+                $amount = DisplayFormat::number((string) $delta->abs()->toScale(4));
+                // A change too small to show at two decimals reads as "Tetap", never "Naik 0".
+                $change = $amount === '0' ? 'Tetap' : match ($delta->getSign()) {
                     1 => "Naik {$amount}",
                     -1 => "Turun {$amount}",
                     default => 'Tetap',

@@ -206,7 +206,7 @@ new #[Title('Import aktual')] class extends GuardedPage {
 @endphp
 
 <div class="flex flex-col gap-6">
-    <x-ui.page-header :title="__('Import aktual').' — '.$period->name" :description="$period->code.' · '.$period->starts_on.' — '.$period->ends_on.' · '.$period->status->label()">
+    <x-ui.page-header :title="__('Import aktual').' — '.$period->name" :description="$period->code.' · '.\App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on).' · '.$period->status->label()">
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('actuals.entry', $period)" wire:navigate>{{ __('Kembali ke aktual') }}</x-ui.button>
         </x-slot:actions>
@@ -325,7 +325,7 @@ new #[Title('Import aktual')] class extends GuardedPage {
         <x-ui.table-shell :caption="__('Riwayat import')" :columns="[__('Waktu unggah'), __('File'), __('Pengunggah'), __('Baris'), __('Valid'), __('Error'), __('Status'), __('Detail')]">
             @foreach ($this->batches as $item)
                 <tr wire:key="batch-{{ $item->public_id }}">
-                    <td class="px-4 py-3 whitespace-nowrap">{{ $item->created_at->setTimezone(config('app.business_timezone'))->format('Y-m-d H:i') }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">{{ \App\Support\Ui\DisplayFormat::dateTime($item->created_at, config('app.business_timezone')) }}</td>
                     <td class="px-4 py-3">{{ $item->file_name }}</td>
                     <td class="px-4 py-3">{{ $item->uploadedBy?->name ?? __('Sistem') }}</td>
                     <td class="px-4 py-3">{{ $item->row_count }}</td>

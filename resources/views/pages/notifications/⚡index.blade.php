@@ -83,7 +83,7 @@ new #[Title('Notifikasi')] class extends GuardedPage {
     <x-ui.table-shell :caption="__('Notifikasi Anda')" :columns="[__('Waktu'), __('Kategori'), __('Isi'), __('Status'), __('Buka')]">
         @foreach ($this->notifications as $notification)
             <tr wire:key="notification-{{ $notification->public_id }}">
-                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ $notification->created_at->setTimezone(config('app.business_timezone', 'Asia/Jakarta'))->format('Y-m-d H:i') }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($notification->created_at, config('app.business_timezone', 'Asia/Jakarta')) }}</td>
                 <td class="px-4 py-3">{{ $notification->category->label() }}</td>
                 <th scope="row" class="px-4 py-3 text-start font-medium">
                     {{ $notification->title }}
@@ -109,7 +109,7 @@ new #[Title('Notifikasi')] class extends GuardedPage {
 
     <x-ui.panel :title="__('Preferensi email')" :description="__('Notifikasi di aplikasi selalu dikirim. Salinan email dapat dimatikan per kategori.')">
         @unless ($this->emailEnabled)
-            <p class="mb-3 text-sm text-zinc-700 dark:text-zinc-300">{{ __('Channel email belum diaktifkan untuk sistem ini (DEC-014). Pilihan di bawah berlaku setelah channel email aktif.') }}</p>
+            <p class="mb-3 text-sm text-zinc-700 dark:text-zinc-300">{{ __('Email belum diaktifkan untuk sistem ini. Pilihan di bawah berlaku setelah channel email aktif.') }}</p>
         @endunless
 
         <ul class="grid gap-2 sm:grid-cols-2">

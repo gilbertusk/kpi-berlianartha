@@ -188,7 +188,7 @@ new #[Title('Scorecard')] class extends GuardedPage {
     @include('pages.administration.partials.feedback', ['keys' => ['evidence']])
 
     @if ($calc === null)
-        <x-ui.empty-state :title="__('Scorecard belum dihitung')" :description="__('Belum ada perhitungan untuk subjek ini. Perhitungan memerlukan aturan scorecard yang disetujui (DEC-004).')" />
+        <x-ui.empty-state :title="__('Scorecard belum dihitung')" :description="__('Belum ada perhitungan untuk subjek ini. Perhitungan menunggu aturan penilaian disetujui manajemen.')" />
     @else
         @if ($this->stale === true && $calc->id === $this->history->first()?->id)
             <x-ui.alert variant="warning" :title="__('Data atau aturan berubah sejak perhitungan ini')">
@@ -202,13 +202,13 @@ new #[Title('Scorecard')] class extends GuardedPage {
             </x-ui.alert>
         @endif
 
-        <x-ui.panel :title="__('Perhitungan #:seq', ['seq' => $calc->sequence_number])" :description="__('Dihitung :at oleh :by. Alasan: :reason', ['at' => $calc->calculated_at->setTimezone($period->timezone)->format('Y-m-d H:i'), 'by' => $calc->calculatedBy?->name ?? __('Sistem'), 'reason' => $calc->reason])">
+        <x-ui.panel :title="__('Perhitungan #:seq', ['seq' => $calc->sequence_number])" :description="__('Dihitung :at oleh :by. Alasan: :reason', ['at' => \App\Support\Ui\DisplayFormat::dateTime($calc->calculated_at, $period->timezone), 'by' => $calc->calculatedBy?->name ?? __('Sistem'), 'reason' => $calc->reason])">
             <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
                 <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Status') }}</dt><dd><x-ui.status-badge :status="$calc->status === ScorecardStatus::Complete ? 'success' : 'warning'">{{ $calc->status->label() }}</x-ui.status-badge></dd></div>
-                <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Skor akhir') }}</dt><dd class="text-lg font-semibold">{{ $calc->final_score ?? '—' }}</dd></div>
+                <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Skor akhir') }}</dt><dd class="text-lg font-semibold">{{ \App\Support\Ui\DisplayFormat::number($calc->final_score) }}</dd></div>
                 <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Rating') }}</dt><dd>{{ $calc->rating_label ?? '—' }}</dd></div>
-                <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Σ kontribusi') }}</dt><dd>{{ $calc->contribution_total ?? '—' }}</dd></div>
-                <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Bobot berlaku / dinilai / N/A') }}</dt><dd>{{ $calc->assigned_weight }} / {{ $calc->counted_weight }} / {{ $calc->excluded_weight }}</dd></div>
+                <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Σ kontribusi') }}</dt><dd>{{ \App\Support\Ui\DisplayFormat::number($calc->contribution_total) }}</dd></div>
+                <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Bobot berlaku / dinilai / N/A') }}</dt><dd>{{ \App\Support\Ui\DisplayFormat::number($calc->assigned_weight) }} / {{ \App\Support\Ui\DisplayFormat::number($calc->counted_weight) }} / {{ \App\Support\Ui\DisplayFormat::number($calc->excluded_weight) }}</dd></div>
                 <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Template') }}</dt><dd class="font-mono text-xs">{{ $calc->inputs['template'] ?? '—' }}</dd></div>
                 <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Aturan scorecard / mesin') }}</dt><dd class="font-mono text-xs">{{ $calc->policyReference() }} · engine v{{ $calc->engine_version }}</dd></div>
                 <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Sidik input') }}</dt><dd class="font-mono text-xs" title="{{ $calc->input_hash }}">{{ substr($calc->input_hash, 0, 16) }}…</dd></div>
@@ -230,12 +230,12 @@ new #[Title('Scorecard')] class extends GuardedPage {
                         {{ $line->kpi_name }}
                         <span class="block font-mono text-xs font-normal text-zinc-600 dark:text-zinc-400">{{ $line->kpi_code }}{{ $line->component ? ' · '.$line->component : '' }} · {{ $line->strategy_key.'@'.$line->strategy_version }} · {{ Vocabulary::label(Vocabulary::AGGREGATIONS, $line->aggregation) }}</span>
                     </th>
-                    <td class="px-4 py-3">{{ $line->weight }}%</td>
-                    <td class="px-4 py-3">{{ $line->target_value ?? '—' }}</td>
-                    <td class="px-4 py-3">{{ $line->measured_value ?? '—' }}</td>
-                    <td class="px-4 py-3">{{ $line->achievement === null ? '—' : $line->achievement.'%' }}</td>
-                    <td class="px-4 py-3 font-semibold">{{ $line->kpi_score ?? '—' }}</td>
-                    <td class="px-4 py-3">{{ $line->contribution ?? '—' }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::percent($line->weight) }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->target_value) }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->measured_value) }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::percent($line->achievement) }}</td>
+                    <td class="px-4 py-3 font-semibold">{{ \App\Support\Ui\DisplayFormat::number($line->kpi_score) }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->contribution) }}</td>
                     <td class="px-4 py-3">
                         <x-ui.status-badge :status="$line->data_status->tone()">{{ $line->data_status->label() }}</x-ui.status-badge>
                         @if ($line->note)
@@ -299,11 +299,11 @@ new #[Title('Scorecard')] class extends GuardedPage {
             @foreach ($this->history as $item)
                 <tr wire:key="history-{{ $item->public_id }}">
                     <td class="px-4 py-3">{{ $item->sequence_number }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap">{{ $item->calculated_at->setTimezone($period->timezone)->format('Y-m-d H:i') }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">{{ \App\Support\Ui\DisplayFormat::dateTime($item->calculated_at, $period->timezone) }}</td>
                     <td class="px-4 py-3">{{ $item->calculatedBy?->name ?? __('Sistem') }}</td>
                     <td class="px-4 py-3">{{ $item->reason }}</td>
                     <td class="px-4 py-3">{{ $item->status->label() }}</td>
-                    <td class="px-4 py-3">{{ $item->final_score ?? '—' }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($item->final_score) }}</td>
                     <td class="px-4 py-3 font-mono text-xs">{{ $item->policyReference() }}</td>
                     <td class="px-4 py-3">
                         @if ($calc?->id !== $item->id)

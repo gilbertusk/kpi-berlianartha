@@ -131,7 +131,7 @@ new #[Title('Access review')] class extends GuardedPage {
                 <td class="px-4 py-3">
                     {{ $account->name }}
                     <span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ $account->email }}</span>
-                    <span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ __('Login terakhir') }}: {{ $account->last_login_at?->setTimezone(config('app.business_timezone'))->format('Y-m-d H:i') ?? '—' }}</span>
+                    <span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ __('Login terakhir') }}: {{ \App\Support\Ui\DisplayFormat::dateTime($account->last_login_at, config('app.business_timezone')) }}</span>
                 </td>
                 <td class="px-4 py-3">
                     <x-ui.status-badge :status="$account->isActive() ? 'success' : 'danger'">{{ $account->status->label() }}</x-ui.status-badge>
@@ -192,7 +192,7 @@ new #[Title('Access review')] class extends GuardedPage {
             <x-ui.table-shell :caption="__('Audit trail')" :columns="[__('Waktu'), __('Aksi'), __('Pelaku'), __('Objek'), __('Alasan')]">
                 @foreach ($this->audit as $entry)
                     <tr wire:key="audit-{{ $entry->public_id }}">
-                        <td class="px-4 py-3 whitespace-nowrap">{{ $entry->occurred_at->setTimezone(config('app.business_timezone'))->format('Y-m-d H:i:s') }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">{{ \App\Support\Ui\DisplayFormat::dateTimeSeconds($entry->occurred_at, config('app.business_timezone')) }}</td>
                         <td class="px-4 py-3 font-mono text-xs">{{ $entry->action }}</td>
                         <td class="px-4 py-3">
                             {{ $entry->actor_identifier ? ($this->actorNames[$entry->actor_identifier] ?? $entry->actor_identifier) : ($entry->actor_type === 'system' ? __('Sistem') : __('Anonim')) }}

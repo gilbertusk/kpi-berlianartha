@@ -198,7 +198,7 @@ test('the notification page lists only the own notifications and keeps email pre
     Livewire::actingAs($this->users['member'])->test('pages::notifications.index')
         ->assertSee('Untuk anggota')
         ->assertDontSee('Untuk leader')
-        ->assertSee('Channel email belum diaktifkan')
+        ->assertSee('Email belum diaktifkan')
         ->call('toggleEmail', 'reminder')
         ->assertHasNoErrors()
         ->call('toggleEmail', 'bukan-kategori')

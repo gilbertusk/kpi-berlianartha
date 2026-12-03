@@ -127,7 +127,7 @@ new #[Title('Alur approval periode')] class extends GuardedPage {
 @endphp
 
 <div class="flex flex-col gap-6">
-    <x-ui.page-header :title="__('Alur approval').' — '.$period->name" :description="$period->code.' · '.$period->starts_on.' — '.$period->ends_on.' · '.$period->status->label()">
+    <x-ui.page-header :title="__('Alur approval').' — '.$period->name" :description="$period->code.' · '.\App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on).' · '.$period->status->label()">
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('approvals.index')" wire:navigate>{{ __('Kembali ke approval') }}</x-ui.button>
         </x-slot:actions>
@@ -155,7 +155,7 @@ new #[Title('Alur approval periode')] class extends GuardedPage {
 
         @if ($this->canAdvance)
             <div class="mt-4">
-                <x-ui.button wire:click="advance" wire:loading.attr="disabled" wire:target="advance" :disabled="$checklist['blockers'] !== []"
+                <x-ui.button data-test="advance-period" wire:click="advance" wire:loading.attr="disabled" wire:target="advance" :disabled="$checklist['blockers'] !== []"
                     wire:confirm="{{ __('Pindahkan periode ke status :status? Langkah ini tidak dapat dibatalkan.', ['status' => $checklist['next']->label()]) }}">
                     {{ $checklist['next'] === PeriodStatus::Locked ? __('Kunci periode') : __('Lanjutkan ke :status', ['status' => $checklist['next']->label()]) }}
                 </x-ui.button>
@@ -188,8 +188,8 @@ new #[Title('Alur approval periode')] class extends GuardedPage {
                     </th>
                     <td class="px-4 py-3"><x-ui.status-badge :status="$tone($review->state)">{{ $review->state->label() }}</x-ui.status-badge></td>
                     <td class="px-4 py-3">{{ $review->round }}</td>
-                    <td class="px-4 py-3">{{ $review->calculation->final_score ?? '—' }}</td>
-                    <td class="px-4 py-3 font-semibold">{{ $row->score['score'] ?? '—' }}@if ($row->score['adjusted']) <span class="font-normal">({{ __('dikalibrasi') }})</span>@endif</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($review->calculation->final_score ?? null) }}</td>
+                    <td class="px-4 py-3 font-semibold">{{ \App\Support\Ui\DisplayFormat::number($row->score['score'] ?? null) }}@if ($row->score['adjusted']) <span class="font-normal">({{ __('dikalibrasi') }})</span>@endif</td>
                     <td class="px-4 py-3">{{ $row->score['rating_label'] ?? '—' }}</td>
                     <td class="px-4 py-3 text-xs">
                         @if ($row->waitingOn)

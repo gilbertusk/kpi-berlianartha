@@ -395,7 +395,7 @@ new #[Title('Target')] class extends GuardedPage {
 @endphp
 
 <div class="flex flex-col gap-6">
-    <x-ui.page-header :title="__('Target').' — '.$period->name" :description="$period->code.' · '.$period->starts_on.' — '.$period->ends_on.' · '.$period->status->label()">
+    <x-ui.page-header :title="__('Target').' — '.$period->name" :description="$period->code.' · '.\App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on).' · '.$period->status->label()">
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('periods.index')" wire:navigate>{{ __('Kembali ke daftar periode') }}</x-ui.button>
         </x-slot:actions>
@@ -531,7 +531,7 @@ new #[Title('Target')] class extends GuardedPage {
         </form>
 
         @if ($this->canApprove)
-            <x-ui.panel :title="__('Persetujuan target')" :description="__('Target yang Anda ajukan sendiri, dan target milik Anda sebagai pegawai, harus disetujui orang lain. Jalur persetujuan target per team menunggu DEC-002.')">
+            <x-ui.panel :title="__('Persetujuan target')" :description="__('Target yang Anda ajukan sendiri, dan target milik Anda sebagai pegawai, harus disetujui orang lain. Jalur persetujuan target per team masih menunggu keputusan manajemen.')">
                 <x-ui.button wire:click="approveSubmitted" wire:confirm="{{ __('Setujui semua target yang menunggu persetujuan dalam scope (atau unit yang difilter)? Target final tidak dapat ditimpa.') }}">{{ __('Setujui target yang diajukan') }}</x-ui.button>
             </x-ui.panel>
         @endif

@@ -158,7 +158,7 @@ new #[Title('Scorecard')] class extends GuardedPage {
 @endphp
 
 <div class="flex flex-col gap-6">
-    <x-ui.page-header :title="__('Scorecard').' — '.$period->name" :description="$period->code.' · '.$period->starts_on.' — '.$period->ends_on.' · '.$period->status->label()">
+    <x-ui.page-header :title="__('Scorecard').' — '.$period->name" :description="$period->code.' · '.\App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on).' · '.$period->status->label()">
         <x-slot:actions>
             @if ($this->canExport)
                 <x-ui.button variant="secondary" :href="route('scorecards.export', $period)">{{ __('Ekspor rekonsiliasi (CSV)') }}</x-ui.button>
@@ -220,11 +220,11 @@ new #[Title('Scorecard')] class extends GuardedPage {
                 </th>
                 <td class="px-4 py-3 font-mono text-xs">{{ $row->assignment->template_code ? $row->assignment->template_code.' v'.$row->assignment->template_version_number : '—' }}</td>
                 <td class="px-4 py-3"><x-ui.status-badge :status="$stateTone($row->state())">{{ ScorecardQuery::STATES[$row->state()] }}</x-ui.status-badge></td>
-                <td class="px-4 py-3 whitespace-nowrap">{{ $calc ? $calc->counted_weight.' / '.$calc->excluded_weight : '—' }}</td>
-                <td class="px-4 py-3">{{ $calc?->contribution_total ?? '—' }}</td>
-                <td class="px-4 py-3 font-semibold">{{ $calc?->final_score ?? '—' }}</td>
+                <td class="px-4 py-3 whitespace-nowrap">{{ $calc ? \App\Support\Ui\DisplayFormat::number($calc->counted_weight).' / '.\App\Support\Ui\DisplayFormat::number($calc->excluded_weight) : '—' }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($calc?->contribution_total) }}</td>
+                <td class="px-4 py-3 font-semibold">{{ \App\Support\Ui\DisplayFormat::number($calc?->final_score) }}</td>
                 <td class="px-4 py-3">{{ $calc?->rating_label ?? '—' }}</td>
-                <td class="px-4 py-3 text-xs">{{ $calc ? '#'.$calc->sequence_number.' · '.$calc->calculated_at->setTimezone($period->timezone)->format('Y-m-d H:i') : '—' }}</td>
+                <td class="px-4 py-3 text-xs">{{ $calc ? '#'.$calc->sequence_number.' · '.\App\Support\Ui\DisplayFormat::dateTime($calc->calculated_at, $period->timezone) : '—' }}</td>
                 <td class="px-4 py-3">
                     @if ($row->state() !== 'not_covered')
                         <a href="{{ route('scorecards.show', [$period, $row->assignment->public_id]) }}" wire:navigate class="font-medium text-brand-800 underline hover:no-underline dark:text-brand-200">

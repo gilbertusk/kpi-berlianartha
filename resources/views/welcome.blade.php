@@ -7,7 +7,7 @@
         <main class="flex min-h-svh items-center justify-center p-6 md:p-10">
             <div class="flex w-full max-w-lg flex-col items-center gap-6 rounded-xl border border-zinc-200 bg-white p-8 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <span class="flex size-12 items-center justify-center rounded-md bg-brand-700 text-white dark:bg-brand-400 dark:text-brand-950">
-                    <x-app-logo-icon class="size-7 fill-current" />
+                    <x-app-logo-icon class="size-7" />
                 </span>
 
                 <div class="flex flex-col gap-2">

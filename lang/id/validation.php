@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Indonesian validation messages for the rules this application uses.
+ * Rules not listed here fall back to the English defaults (APP_FALLBACK_LOCALE).
+ */
+return [
+    'accepted' => ':attribute wajib disetujui.',
+    'after' => ':attribute harus tanggal setelah :date.',
+    'after_or_equal' => ':attribute harus tanggal yang sama dengan atau setelah :date.',
+    'array' => ':attribute harus berupa daftar.',
+    'before' => ':attribute harus tanggal sebelum :date.',
+    'before_or_equal' => ':attribute harus tanggal yang sama dengan atau sebelum :date.',
+    'between' => [
+        'array' => ':attribute harus berisi :min sampai :max item.',
+        'file' => ':attribute harus berukuran :min sampai :max kilobita.',
+        'numeric' => ':attribute harus di antara :min dan :max.',
+        'string' => ':attribute harus :min sampai :max karakter.',
+    ],
+    'boolean' => ':attribute harus bernilai ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi salah.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'date_format' => ':attribute harus berformat :format.',
+    'decimal' => ':attribute harus memiliki :decimal angka desimal.',
+    'different' => ':attribute dan :other harus berbeda.',
+    'email' => ':attribute harus alamat email yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'extensions' => ':attribute harus berekstensi: :values.',
+    'file' => ':attribute harus berupa file.',
+    'filled' => ':attribute wajib diisi.',
+    'gt' => [
+        'array' => ':attribute harus berisi lebih dari :value item.',
+        'file' => ':attribute harus lebih besar dari :value kilobita.',
+        'numeric' => ':attribute harus lebih besar dari :value.',
+        'string' => ':attribute harus lebih dari :value karakter.',
+    ],
+    'gte' => [
+        'array' => ':attribute harus berisi :value item atau lebih.',
+        'file' => ':attribute harus :value kilobita atau lebih.',
+        'numeric' => ':attribute harus :value atau lebih.',
+        'string' => ':attribute harus :value karakter atau lebih.',
+    ],
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus bilangan bulat.',
+    'lowercase' => ':attribute harus huruf kecil.',
+    'lt' => [
+        'array' => ':attribute harus berisi kurang dari :value item.',
+        'file' => ':attribute harus lebih kecil dari :value kilobita.',
+        'numeric' => ':attribute harus lebih kecil dari :value.',
+        'string' => ':attribute harus kurang dari :value karakter.',
+    ],
+    'lte' => [
+        'array' => ':attribute paling banyak berisi :value item.',
+        'file' => ':attribute paling besar :value kilobita.',
+        'numeric' => ':attribute paling besar :value.',
+        'string' => ':attribute paling banyak :value karakter.',
+    ],
+    'max' => [
+        'array' => ':attribute paling banyak berisi :max item.',
+        'file' => ':attribute paling besar :max kilobita.',
+        'numeric' => ':attribute paling besar :max.',
+        'string' => ':attribute paling banyak :max karakter.',
+    ],
+    'mimes' => ':attribute harus file berjenis: :values.',
+    'mimetypes' => ':attribute harus file berjenis: :values.',
+    'min' => [
+        'array' => ':attribute paling sedikit berisi :min item.',
+        'file' => ':attribute paling kecil :min kilobita.',
+        'numeric' => ':attribute paling kecil :min.',
+        'string' => ':attribute paling sedikit :min karakter.',
+    ],
+    'numeric' => ':attribute harus berupa angka.',
+    'password' => [
+        'letters' => ':attribute harus memuat setidaknya satu huruf.',
+        'mixed' => ':attribute harus memuat setidaknya satu huruf kapital dan satu huruf kecil.',
+        'numbers' => ':attribute harus memuat setidaknya satu angka.',
+        'symbols' => ':attribute harus memuat setidaknya satu simbol.',
+        'uncompromised' => ':attribute ini pernah muncul dalam kebocoran data. Pilih :attribute lain.',
+    ],
+    'present' => ':attribute wajib ada.',
+    'prohibited' => ':attribute tidak boleh diisi.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi bila :other adalah :value.',
+    'required_with' => ':attribute wajib diisi bila :values diisi.',
+    'same' => ':attribute dan :other harus sama.',
+    'size' => [
+        'array' => ':attribute harus berisi :size item.',
+        'file' => ':attribute harus berukuran :size kilobita.',
+        'numeric' => ':attribute harus :size.',
+        'string' => ':attribute harus :size karakter.',
+    ],
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah dipakai.',
+    'uploaded' => ':attribute gagal diunggah.',
+    'url' => ':attribute harus URL yang valid.',
+    'uuid' => ':attribute harus UUID yang valid.',
+
+    'attributes' => [
+        'email' => 'email',
+        'password' => 'kata sandi',
+        'password_confirmation' => 'konfirmasi kata sandi',
+        'current_password' => 'kata sandi saat ini',
+        'name' => 'nama',
+        'code' => 'kode',
+        'recovery_code' => 'kode pemulihan',
+    ],
+];

@@ -35,7 +35,7 @@ new #[Title('KPI')] class extends GuardedPage {
     @include('pages.kpi.partials.nav')
 
     <x-ui.alert variant="warning" :title="__('Belum ada keputusan bisnis yang mengesahkan KPI resmi')">
-        {{ __('DEC-003 (bobot), DEC-004 (aturan skor), DEC-005 (scope KPI), dan DEC-006 (definisi KPI) masih terbuka. Versi hanya boleh dipublish dengan referensi sign-off yang sah.') }}
+        {{ __('Bobot, aturan skor, daftar KPI yang dipakai, dan definisi KPI masih menunggu keputusan manajemen. Versi hanya boleh dipublish dengan referensi sign-off yang sah.') }}
     </x-ui.alert>
 
     <x-ui.table-shell :caption="__('Jumlah versi definisi KPI per status')" :columns="[__('Asal'), ...array_map(fn ($status) => $status->label(), LifecycleStatus::cases())]">

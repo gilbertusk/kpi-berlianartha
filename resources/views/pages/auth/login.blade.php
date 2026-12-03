@@ -5,8 +5,6 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <x-passkey-verify />
-
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
             @csrf
 
@@ -19,7 +17,7 @@
                 required
                 autofocus
                 autocomplete="email"
-                placeholder="email@example.com"
+                :placeholder="__('nama@perusahaan.co.id')"
             />
 
             <!-- Password -->
@@ -30,7 +28,6 @@
                     type="password"
                     required
                     autocomplete="current-password"
-                    :placeholder="__('Password')"
                     viewable
                 />
 
@@ -50,6 +47,9 @@
                 </flux:button>
             </div>
         </form>
+
+        {{-- Secondary option for accounts that registered a passkey; shown only when the browser supports it. --}}
+        <x-passkey-verify placement="after" :separator="__('atau')" />
 
         @if (Route::has('register'))
             <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">

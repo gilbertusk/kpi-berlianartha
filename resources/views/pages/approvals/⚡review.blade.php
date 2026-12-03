@@ -196,7 +196,7 @@ new #[Title('Approval scorecard')] class extends GuardedPage {
 <div class="flex flex-col gap-6">
     <x-ui.page-header
         :title="__('Approval scorecard').' — '.$assignment->subject_name"
-        :description="$assignment->subject_type->label().' · '.$assignment->subject_code.' · '.$assignment->pathLabel().' · '.$period->code.' ('.$period->status->label().')'"
+        :description="$assignment->subject_type->label().' · '.$assignment->subject_code.' · '.$assignment->pathLabel().' · '.$period->code.' · '.$period->status->label()"
     >
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('approvals.period', $period)" wire:navigate>{{ __('Alur approval periode') }}</x-ui.button>
@@ -222,9 +222,9 @@ new #[Title('Approval scorecard')] class extends GuardedPage {
 
     <x-ui.panel :title="__('Status: :state', ['state' => $review->state->label()])" :description="__('Putaran :round · perhitungan #:sequence · aturan :policy', ['round' => $review->round, 'sequence' => $calculation->sequence_number, 'policy' => $calculation->policyReference()])">
         <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Skor hasil perhitungan') }}</dt><dd class="text-lg font-semibold">{{ $calculation->final_score ?? '—' }}</dd></div>
+            <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Skor hasil perhitungan') }}</dt><dd class="text-lg font-semibold">{{ \App\Support\Ui\DisplayFormat::number($calculation->final_score) }}</dd></div>
             <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Rating hasil perhitungan') }}</dt><dd>{{ $calculation->rating_label ?? '—' }}</dd></div>
-            <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Skor setelah kalibrasi') }}</dt><dd class="text-lg font-semibold">{{ $calibration?->calibrated_final_score ?? '—' }}</dd></div>
+            <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Skor setelah kalibrasi') }}</dt><dd class="text-lg font-semibold">{{ \App\Support\Ui\DisplayFormat::number($calibration?->calibrated_final_score) }}</dd></div>
             <div><dt class="text-zinc-600 dark:text-zinc-400">{{ __('Rating setelah kalibrasi') }}</dt><dd>{{ $calibration?->calibrated_rating_label ?? '—' }}</dd></div>
         </dl>
 
@@ -243,12 +243,12 @@ new #[Title('Approval scorecard')] class extends GuardedPage {
         @foreach ($this->lines as $line)
             <tr wire:key="line-{{ $line->line_number }}">
                 <th scope="row" class="px-4 py-3 text-start font-medium">{{ $line->kpi_name }} <span class="block font-mono text-xs font-normal text-zinc-600 dark:text-zinc-400">{{ $line->kpi_code }}</span></th>
-                <td class="px-4 py-3">{{ $line->weight }}</td>
-                <td class="px-4 py-3">{{ $line->target_value ?? '—' }}</td>
-                <td class="px-4 py-3">{{ $line->measured_value ?? '—' }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->weight) }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->target_value) }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->measured_value) }}</td>
                 <td class="px-4 py-3">{{ $line->data_status->label() }}</td>
-                <td class="px-4 py-3">{{ $line->kpi_score ?? '—' }}</td>
-                <td class="px-4 py-3">{{ $line->contribution ?? '—' }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->kpi_score) }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($line->contribution) }}</td>
             </tr>
         @endforeach
     </x-ui.table-shell>
@@ -332,7 +332,7 @@ new #[Title('Approval scorecard')] class extends GuardedPage {
     <x-ui.table-shell :caption="__('Riwayat approval')" :columns="[__('Waktu'), __('Putaran'), __('Tahap'), __('Keputusan'), __('Oleh'), __('Sebagai'), __('Catatan')]">
         @foreach ($review->decisions as $decision)
             <tr wire:key="decision-{{ $decision->public_id }}">
-                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ $decision->decided_at->setTimezone($zone)->format('Y-m-d H:i') }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($decision->decided_at, $zone) }}</td>
                 <td class="px-4 py-3">{{ $decision->round }}</td>
                 <th scope="row" class="px-4 py-3 text-start font-medium">{{ DecisionOutcome::stageLabel($decision->stage) }}</th>
                 <td class="px-4 py-3">{{ $decision->outcome->label() }}</td>
@@ -351,10 +351,10 @@ new #[Title('Approval scorecard')] class extends GuardedPage {
         <x-ui.table-shell :caption="__('Riwayat kalibrasi')" :columns="[__('Waktu'), __('Putaran'), __('Skor hitung'), __('Skor kalibrasi'), __('Rating'), __('Oleh'), __('Alasan')]">
             @foreach ($review->calibrations as $entry)
                 <tr wire:key="calibration-{{ $entry->public_id }}">
-                    <td class="px-4 py-3 whitespace-nowrap text-xs">{{ $entry->calibrated_at->setTimezone($zone)->format('Y-m-d H:i') }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($entry->calibrated_at, $zone) }}</td>
                     <td class="px-4 py-3">{{ $entry->round }}</td>
-                    <td class="px-4 py-3">{{ $entry->original_final_score }} ({{ $entry->original_rating_label }})</td>
-                    <td class="px-4 py-3 font-semibold">{{ $entry->calibrated_final_score }}</td>
+                    <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::number($entry->original_final_score) }} ({{ $entry->original_rating_label }})</td>
+                    <td class="px-4 py-3 font-semibold">{{ \App\Support\Ui\DisplayFormat::number($entry->calibrated_final_score) }}</td>
                     <td class="px-4 py-3">{{ $entry->calibrated_rating_label }}</td>
                     <td class="px-4 py-3">{{ $entry->calibratedBy->name }}</td>
                     <td class="px-4 py-3">{{ $entry->reason ?? '—' }}</td>

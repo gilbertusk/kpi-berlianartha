@@ -59,7 +59,7 @@ final class KpiLineReport extends ScorecardBasedReport
     public function authorize(User $user, ReportFilters $filters): ReportContext
     {
         if ($filters->redOnly && ReportSupport::redThreshold() === null) {
-            throw new BusinessRuleViolation('threshold_not_approved', 'Ambang KPI merah belum disetujui (DEC-004), sehingga filter KPI merah belum tersedia.');
+            throw new BusinessRuleViolation('threshold_not_approved', 'Ambang KPI merah belum disetujui, sehingga filter KPI merah belum tersedia.');
         }
 
         return parent::authorize($user, $filters);

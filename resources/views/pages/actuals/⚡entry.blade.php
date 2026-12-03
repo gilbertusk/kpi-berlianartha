@@ -206,6 +206,16 @@ new #[Title('Aktual')] class extends GuardedPage {
         return $this->canEnter && $this->accessFor(Capability::ActualEnter)->units->reachesOthers();
     }
 
+    /**
+     * Only the own targets are in reach (an employee entering own KPI): the
+     * page leads with the steps and keeps the filters folded away.
+     */
+    #[Computed]
+    public function ownOnly(): bool
+    {
+        return ! $this->accessFor(Capability::ActualView)->units->reachesOthers();
+    }
+
     #[Computed]
     public function isLate(): bool
     {
@@ -504,7 +514,7 @@ new #[Title('Aktual')] class extends GuardedPage {
 @endphp
 
 <div class="flex flex-col gap-6">
-    <x-ui.page-header :title="__('Aktual').' — '.$period->name" :description="$period->code.' · '.$period->starts_on.' — '.$period->ends_on.' · '.$period->status->label()">
+    <x-ui.page-header :title="__('Aktual').' — '.$period->name" :description="$period->code.' · '.\App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on).' · '.$period->status->label()">
         <x-slot:actions>
             @if ($this->canImport)
                 <x-ui.button variant="secondary" :href="route('actuals.import', $period)" wire:navigate>{{ __('Import aktual') }}</x-ui.button>
@@ -515,12 +525,44 @@ new #[Title('Aktual')] class extends GuardedPage {
 
     @include('pages.administration.partials.feedback', ['keys' => ['action', 'evidence']])
 
+    @if ($this->canEnter)
+        {{-- Plain-language guide; the order matches the buttons below the table. --}}
+        <ol class="grid gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900 dark:sm:bg-transparent" aria-label="{{ __('Langkah pengisian aktual') }}">
+            @foreach ([
+                [__('Isi nilai'), __('Ketik angka aktual dengan titik untuk desimal, contoh 95.5. Nol tetap nilai. Centang N/A bila KPI tidak berlaku dan tulis alasannya di Catatan.')],
+                [__('Simpan draft'), __('Klik "Simpan draft halaman ini". Draft masih bisa diubah.')],
+                [__('Lampirkan bukti'), __('Bila perlu, klik "Bukti & riwayat" pada baris KPI, lalu unggah file.')],
+                [__('Ajukan'), __('Klik "Ajukan draft" agar Team Leader memverifikasi. Setelah diajukan, nilai tidak bisa diubah kecuali ditolak.')],
+            ] as [$stepTitle, $stepText])
+                <li class="text-sm sm:rounded-xl sm:border sm:border-zinc-200 sm:bg-white sm:p-4 sm:shadow-sm dark:sm:border-zinc-800 dark:sm:bg-zinc-900">
+                    <span class="flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
+                        <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs text-white" aria-hidden="true">{{ $loop->iteration }}</span>
+                        <span><span class="sr-only">{{ __('Langkah :n:', ['n' => $loop->iteration]) }} </span>{{ $stepTitle }}</span>
+                    </span>
+                    <span class="mt-1 block ps-8 text-zinc-600 sm:ps-0 dark:text-zinc-400">{{ $stepText }}</span>
+                </li>
+            @endforeach
+        </ol>
+    @endif
+
     <section class="flex flex-col gap-2" aria-labelledby="completeness-heading">
         <h2 id="completeness-heading" class="text-lg font-semibold text-zinc-900 dark:text-white">{{ __('Kelengkapan aktual') }}</h2>
+        @php($open = $completeness['missing'] + $completeness['draft'] + $completeness['rejected'])
         <p class="text-sm text-zinc-700 dark:text-zinc-300">
-            {{ __('Target wajib: :targets · Belum ada aktual: :missing · Draft: :draft · Ditolak: :rejected · Menunggu verifikasi: :submitted · Terverifikasi: :verified · Entri terlambat: :late', $completeness) }}
+            @if ($completeness['targets'] === 0)
+                {{ __('Belum ada target wajib.') }}
+            @elseif ($completeness['verified'] === $completeness['targets'])
+                {{ __('Semua :targets target wajib sudah terverifikasi.', $completeness) }}
+            @else
+                {{ __(':verified dari :targets target wajib sudah terverifikasi.', $completeness) }}
+                @if ($open > 0)
+                    <strong class="font-semibold">{{ __(':count perlu diisi, diajukan, atau diperbaiki.', ['count' => $open]) }}</strong>
+                @endif
+            @endif
         </p>
-        <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Nilai nol adalah nilai. N/A adalah entri tersendiri dengan alasan. "Belum ada aktual" berarti tidak ada entri sama sekali.') }}</p>
+        <p class="text-xs text-zinc-600 dark:text-zinc-400">
+            {{ __('Belum diisi: :missing · Draft: :draft · Ditolak: :rejected · Menunggu verifikasi: :submitted · Terverifikasi: :verified · Terlambat: :late', $completeness) }}
+        </p>
     </section>
 
     @if (! $this->inProgress)
@@ -533,16 +575,23 @@ new #[Title('Aktual')] class extends GuardedPage {
         </x-ui.alert>
     @endif
 
-    <form wire:submit.prevent class="grid gap-4 sm:grid-cols-5" role="search" aria-label="{{ __('Filter aktual') }}">
-        <x-ui.input name="windowStart" type="date" :label="__('Observasi dari')" :hint="__('KPI harian diisi per tanggal.')" wire:model.live="windowStart" />
-        <x-ui.input name="windowEnd" type="date" :label="__('Observasi sampai')" wire:model.live="windowEnd" />
-        <x-ui.input name="search" type="search" :label="__('Cari KPI, NIK, atau nama')" wire:model.live.debounce.400ms="search" />
-        <x-ui.select name="unit" :label="__('Unit')" :placeholder="__('Semua unit')" :options="$this->unitOptions" wire:model.live="unit" />
-        <x-ui.select name="state" :label="__('Status')" :placeholder="__('Semua status')" :options="ActualQuery::STATES" wire:model.live="state" />
-    </form>
+    @php($filtersActive = $search !== '' || $unit !== '' || $state !== '' || $windowStart !== $period->starts_on || $windowEnd !== $period->ends_on)
+    <details wire:ignore.self class="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900" @if (! $this->ownOnly || $filtersActive) open @endif>
+        <summary class="cursor-pointer select-none rounded-xl px-4 py-3 text-sm font-semibold text-zinc-900 dark:text-white">
+            {{ $this->ownOnly ? __('Filter lanjutan (opsional)') : __('Filter') }}
+            <span class="font-normal text-zinc-600 dark:text-zinc-400">— {{ __('rentang observasi :range', ['range' => \App\Support\Ui\DisplayFormat::dateRange($windowStart, $windowEnd)]) }}</span>
+        </summary>
+        <form wire:submit.prevent class="grid gap-4 border-t border-zinc-200 p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-zinc-800" role="search" aria-label="{{ __('Filter aktual') }}">
+            <x-ui.input name="windowStart" type="date" :label="__('Observasi dari')" :hint="__('KPI harian diisi per tanggal.')" wire:model.live="windowStart" />
+            <x-ui.input name="windowEnd" type="date" :label="__('Observasi sampai')" wire:model.live="windowEnd" />
+            <x-ui.input name="search" type="search" :label="__('Cari KPI, NIK, atau nama')" wire:model.live.debounce.400ms="search" />
+            <x-ui.select name="unit" :label="__('Unit')" :placeholder="__('Semua unit')" :options="$this->unitOptions" wire:model.live="unit" />
+            <x-ui.select name="state" :label="__('Status')" :placeholder="__('Semua status')" :options="ActualQuery::STATES" wire:model.live="state" />
+        </form>
+    </details>
 
     <form wire:submit="saveDrafts" class="flex flex-col gap-4">
-        <x-ui.table-shell :caption="__('Aktual untuk rentang observasi terpilih')" :columns="[__('Subjek'), __('KPI'), __('Target'), __('Aktual'), __('Catatan'), __('Status'), __('Tindakan')]">
+        <x-ui.table-shell class="ui-table-stack" :caption="__('Aktual untuk rentang observasi terpilih')" :columns="[__('Subjek'), __('KPI'), __('Target'), __('Aktual'), __('Catatan'), __('Status'), __('Tindakan')]">
             @foreach ($this->rows as $row)
                 @php($id = $row->target->public_id)
                 <tr wire:key="actual-{{ $id }}">
@@ -550,18 +599,21 @@ new #[Title('Aktual')] class extends GuardedPage {
                         {{ $row->target->subject_name }}
                         <span class="block font-mono text-xs font-normal text-zinc-600 dark:text-zinc-400">{{ $row->target->subject_type->label() }} · {{ $row->target->subject_code }} · {{ $row->target->unit_code }}</span>
                     </th>
-                    <td class="px-4 py-3">
+                    <td class="px-4 py-3" data-label="{{ __('KPI') }}">
                         {{ $row->target->kpi_name }}
                         <span class="block font-mono text-xs text-zinc-600 dark:text-zinc-400">{{ $row->target->kpi_code }} · {{ $unitLabel($row->target->definitionVersion->unit) }} · {{ Vocabulary::label(Vocabulary::FREQUENCIES, $row->target->definitionVersion->frequency) }}</span>
                         <span class="block text-xs text-zinc-600 dark:text-zinc-400">{{ __('Bukti') }}: {{ Vocabulary::label(Vocabulary::EVIDENCE_REQUIREMENTS, $row->target->definitionVersion->evidence_requirement) }}</span>
                     </td>
-                    <td class="px-4 py-3">{{ $row->targetValue ?? '—' }}</td>
-                    <td class="px-4 py-3">
+                    {{-- Same dot-decimal form the input below accepts, so a target is never misread as a thousands separator. --}}
+                    <td class="px-4 py-3" data-label="{{ __('Target') }}">{{ $row->targetValue ?? '—' }}</td>
+                    <td class="px-4 py-3" data-label="{{ __('Aktual') }}">
                         @if ($this->canEnter && $row->acceptsEntry())
                             <label class="sr-only" for="value-{{ $id }}">{{ __('Aktual :kpi untuk :subject', ['kpi' => $row->target->kpi_code, 'subject' => $row->target->subject_code]) }}</label>
-                            <input id="value-{{ $id }}" type="text" inputmode="decimal" wire:model="values.{{ $id }}"
-                                @if (isset($rowErrors[$id])) aria-invalid="true" aria-describedby="value-{{ $id }}-error" @endif
+                            <input id="value-{{ $id }}" type="text" inputmode="decimal" wire:model="values.{{ $id }}" placeholder="{{ __('mis. 95.5') }}"
+                                aria-describedby="value-{{ $id }}-hint{{ isset($rowErrors[$id]) ? ' value-'.$id.'-error' : '' }}"
+                                @if (isset($rowErrors[$id])) aria-invalid="true" @endif
                                 class="w-28 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100">
+                            <span id="value-{{ $id }}-hint" class="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">{{ __('Titik untuk desimal, tanpa pemisah ribuan') }}</span>
                             <label class="mt-1 flex items-center gap-1 text-xs"><input type="checkbox" wire:model="notApplicable.{{ $id }}" class="size-4"> {{ __('N/A') }}</label>
                         @else
                             {{ $row->version?->displayValue() ?? '—' }}
@@ -571,10 +623,10 @@ new #[Title('Aktual')] class extends GuardedPage {
                             <p id="value-{{ $id }}-error" class="mt-1 text-xs text-danger-700 dark:text-danger-300">{{ implode(' ', $rowErrors[$id]) }}</p>
                         @endif
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-4 py-3" data-label="{{ __('Catatan') }}">
                         @if ($this->canEnter && $row->acceptsEntry())
                             <label class="sr-only" for="note-{{ $id }}">{{ __('Catatan :kpi untuk :subject', ['kpi' => $row->target->kpi_code, 'subject' => $row->target->subject_code]) }}</label>
-                            <input id="note-{{ $id }}" type="text" wire:model="notes.{{ $id }}" class="w-44 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100">
+                            <input id="note-{{ $id }}" type="text" wire:model="notes.{{ $id }}" class="w-full max-w-44 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100">
                         @else
                             {{ $row->version?->note ?? '—' }}
                         @endif
@@ -582,14 +634,14 @@ new #[Title('Aktual')] class extends GuardedPage {
                             <span class="mt-1 block text-xs text-danger-700 dark:text-danger-300">{{ __('Alasan ditolak') }}: {{ $row->version->reject_reason }}</span>
                         @endif
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-4 py-3" data-label="{{ __('Status') }}">
                         <x-ui.status-badge :status="$stateTone($row->state())">{{ ActualQuery::STATES[$row->state()] }}</x-ui.status-badge>
                         @if ($row->version?->is_late)
                             <x-ui.status-badge status="warning">{{ __('Terlambat') }}</x-ui.status-badge>
                         @endif
                         <span class="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">{{ __('Bukti') }}: {{ $row->actual?->evidence->count() ?? 0 }} · {{ __('Entri') }}: {{ $row->entryCount }}</span>
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-4 py-3" data-label="{{ __('Tindakan') }}">
                         <div class="flex flex-wrap gap-2">
                             @if ($this->canVerify && $row->actual !== null && $row->version?->status === ActualStatus::Submitted)
                                 <x-ui.button variant="ghost" wire:click="startReject('{{ $row->actual->public_id }}')">{{ __('Tolak') }}<span class="sr-only"> {{ $row->target->kpi_code }} {{ $row->target->subject_code }}</span></x-ui.button>
@@ -615,7 +667,7 @@ new #[Title('Aktual')] class extends GuardedPage {
                     <x-ui.button variant="secondary" wire:click="submitDrafts" wire:confirm="{{ __('Ajukan semua aktual draft yang Anda isi pada periode ini untuk verifikasi? Aktual yang diajukan tidak dapat diubah kecuali ditolak.') }}">{{ __('Ajukan draft') }}</x-ui.button>
                 </div>
             </div>
-            <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Satu kali simpan berlaku untuk seluruh baris di halaman ini: bila satu nilai ditolak, tidak ada nilai yang disimpan. Lampirkan bukti lewat "Bukti & riwayat" setelah draft tersimpan.') }}</p>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('"Simpan draft" menyimpan semua baris di halaman ini sekaligus; bila satu nilai salah, tidak ada yang tersimpan dan baris yang salah diberi pesan. "Ajukan draft" mengirim semua draft Anda ke Team Leader untuk diverifikasi.') }}</p>
         @endif
     </form>
 

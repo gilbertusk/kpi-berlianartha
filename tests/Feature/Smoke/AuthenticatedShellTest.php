@@ -30,16 +30,16 @@ it('renders the main navigation and hides Administration from accounts without a
     }
 
     expect(array_column(config('navigation.main'), 'label'))
-        ->toBe(['Dashboard', 'KPI', 'Periode & Target', 'Aktual', 'Scorecard', 'Approval', 'Team', 'Team Review', 'Piutang', 'Board PPIC', 'Produksi', 'NCR & CAPA', 'Catatan Operasional', 'Integrasi', 'Notifikasi', 'Reports', 'Administration'])
+        ->toBe(['Dashboard', 'KPI', 'Periode & Target', 'Aktual', 'Scorecard', 'Approval', 'Tim', 'Tinjauan Harian Tim', 'Piutang', 'Board PPIC', 'Produksi', 'NCR & CAPA', 'Catatan Operasional', 'Integrasi', 'Notifikasi', 'Laporan', 'Administrasi'])
         ->and(collect(config('navigation.main'))->firstWhere('label', 'Periode & Target')['ability'])
         ->toBe('periods.view')
         ->and(collect(config('navigation.main'))->firstWhere('label', 'Scorecard')['ability'])
         ->toBe('scorecards.view')
         ->and(collect(config('navigation.main'))->firstWhere('label', 'Approval')['ability'])
         ->toBe('approvals.view')
-        ->and(collect(config('navigation.main'))->firstWhere('label', 'Reports')['ability'])
+        ->and(collect(config('navigation.main'))->firstWhere('label', 'Laporan')['ability'])
         ->toBe('reports.view')
-        ->and(collect(config('navigation.main'))->firstWhere('label', 'Administration')['ability'])
+        ->and(collect(config('navigation.main'))->firstWhere('label', 'Administrasi')['ability'])
         ->toBe('administration.view');
 });
 

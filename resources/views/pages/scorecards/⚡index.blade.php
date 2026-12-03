@@ -60,7 +60,7 @@ new #[Title('Scorecard')] class extends GuardedPage {
             {{ __('Perhitungan skor dihentikan sampai konfigurasi diperbaiki. Hubungi administrator aplikasi.') }}
         </x-ui.alert>
     @elseif ($this->policies === [])
-        <x-ui.alert variant="warning" :title="__('Perhitungan skor resmi diblokir: DEC-004 belum disetujui')">
+        <x-ui.alert variant="warning" :title="__('Skor resmi belum bisa dihitung: aturan penilaian belum disetujui manajemen')">
             {{ __('Aturan scorecard — data terlambat, bobot KPI N/A, pembulatan kontribusi dan skor akhir, serta rating band — belum memiliki persetujuan bisnis. Sistem tidak memakai aturan bawaan, sehingga skor belum dapat dihitung.') }}
         </x-ui.alert>
     @else
@@ -80,7 +80,7 @@ new #[Title('Scorecard')] class extends GuardedPage {
             <tr wire:key="period-{{ $period->public_id }}">
                 <td class="px-4 py-3 font-mono text-xs">{{ $period->code }}</td>
                 <td class="px-4 py-3">{{ $period->name }}</td>
-                <td class="px-4 py-3 whitespace-nowrap">{{ $period->starts_on }} — {{ $period->ends_on }}</td>
+                <td class="px-4 py-3 whitespace-nowrap">{{ \App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on) }}</td>
                 <td class="px-4 py-3">@include('pages.periods.partials.status-badge', ['status' => $period->status])</td>
                 <td class="px-4 py-3">
                     <a href="{{ route('scorecards.period', $period) }}" wire:navigate class="font-medium text-brand-800 underline hover:no-underline dark:text-brand-200">

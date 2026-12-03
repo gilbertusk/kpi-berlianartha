@@ -174,7 +174,7 @@ new #[Title('NCR')] class extends GuardedPage {
     $ncr = $this->ncr;
     $access = app(QualityAccess::class);
     $user = auth()->user();
-    $local = fn ($moment): string => $moment === null ? '—' : app(\App\Modules\Shared\Application\Time\BusinessTime::class)->toBusiness($moment)->format('Y-m-d H:i');
+    $local = fn ($moment): string => $moment === null ? '—' : \App\Support\Ui\DisplayFormat::dateTime($moment, config('app.business_timezone'));
     $link = 'font-medium text-brand-800 underline hover:no-underline dark:text-brand-200';
     $open = $this->open;
     $rules = $this->qualityRules;

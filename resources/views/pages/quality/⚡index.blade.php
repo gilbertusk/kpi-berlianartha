@@ -165,7 +165,7 @@ new #[Title('NCR & CAPA')] class extends GuardedPage {
             @php($ncr = $row['ncr'])
             <tr wire:key="ncr-{{ $ncr->public_id }}">
                 <th scope="row" class="px-4 py-3 text-start font-medium"><a href="{{ route('quality.show', ['ncr' => $ncr->public_id]) }}" wire:navigate class="{{ $link }}">{{ $ncr->number }}</a></th>
-                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ app(\App\Modules\Shared\Application\Time\BusinessTime::class)->toBusiness($ncr->detected_at)->format('Y-m-d H:i') }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($ncr->detected_at, config('app.business_timezone')) }}</td>
                 <td class="px-4 py-3 font-mono text-xs">{{ $ncr->responsibleUnit->code }}</td>
                 <td class="px-4 py-3 text-xs">{{ $ncr->source_type->label() }}<span class="block">{{ $ncr->source_reference }}</span></td>
                 <td class="px-4 py-3 text-xs">{{ $ncr->category_code }}<span class="block">{{ $ncr->severity ?? __('severity belum ditetapkan') }}</span></td>

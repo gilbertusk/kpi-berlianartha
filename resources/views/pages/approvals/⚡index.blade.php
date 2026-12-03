@@ -196,7 +196,7 @@ new #[Title('Approval')] class extends GuardedPage {
                                 <span class="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">{{ __('Review dilewati lewat bypass yang disetujui') }}</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 font-semibold">{{ $row->score['score'] ?? '—' }}@if ($row->score['adjusted']) <span class="font-normal">({{ __('dikalibrasi') }})</span>@endif</td>
+                        <td class="px-4 py-3 font-semibold">{{ \App\Support\Ui\DisplayFormat::number($row->score['score'] ?? null) }}@if ($row->score['adjusted']) <span class="font-normal">({{ __('dikalibrasi') }})</span>@endif</td>
                         <td class="px-4 py-3">{{ $row->score['rating_label'] ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $review->round }}</td>
                         <td class="px-4 py-3">
@@ -250,7 +250,7 @@ new #[Title('Approval')] class extends GuardedPage {
             <tr wire:key="period-{{ $period->public_id }}">
                 <td class="px-4 py-3 font-mono text-xs">{{ $period->code }}</td>
                 <th scope="row" class="px-4 py-3 text-start font-medium">{{ $period->name }}</th>
-                <td class="px-4 py-3 whitespace-nowrap">{{ $period->starts_on }} — {{ $period->ends_on }}</td>
+                <td class="px-4 py-3 whitespace-nowrap">{{ \App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on) }}</td>
                 <td class="px-4 py-3">{{ $period->status->label() }}</td>
                 <td class="px-4 py-3"><a href="{{ route('approvals.period', $period) }}" wire:navigate class="font-medium text-brand-800 underline hover:no-underline dark:text-brand-200">{{ __('Buka') }}<span class="sr-only"> {{ $period->code }}</span></a></td>
             </tr>

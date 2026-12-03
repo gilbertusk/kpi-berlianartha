@@ -200,7 +200,7 @@ new #[Title('Corrective action')] class extends GuardedPage {
     <x-ui.table-shell :caption="__('Riwayat tindakan')" :columns="[__('Waktu'), __('Kejadian'), __('Status'), __('Oleh'), __('Catatan')]">
         @foreach ($action->events as $event)
             <tr wire:key="event-{{ $event->id }}">
-                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ $event->occurred_at->setTimezone($zone)->format('Y-m-d H:i') }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-xs">{{ \App\Support\Ui\DisplayFormat::dateTime($event->occurred_at, $zone) }}</td>
                 <th scope="row" class="px-4 py-3 text-start font-mono text-xs font-medium">{{ $event->event }}</th>
                 <td class="px-4 py-3">{{ $event->from_status ? $event->from_status.' → ' : '' }}{{ $event->to_status }}</td>
                 <td class="px-4 py-3">{{ $event->actor->name }}</td>

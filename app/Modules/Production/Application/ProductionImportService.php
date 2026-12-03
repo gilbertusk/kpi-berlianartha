@@ -83,7 +83,7 @@ final readonly class ProductionImportService
         $calendars = $kind->usesShifts() ? $this->calendars() : ShiftCalendars::fromArray([]);
 
         if ($kind->usesShifts() && $calendars->isEmpty()) {
-            throw new BusinessRuleViolation('shift_calendar_missing', 'Kalender shift belum disetujui (DEC-015), sehingga tanggal operasional dan shift tidak dapat ditentukan. Data berbasis shift belum dapat diimpor.');
+            throw new BusinessRuleViolation('shift_calendar_missing', 'Kalender shift belum disetujui, sehingga tanggal operasional dan shift tidak dapat ditentukan. Data berbasis shift belum dapat diimpor.');
         }
 
         $hash = (string) hash_file('sha256', $path);

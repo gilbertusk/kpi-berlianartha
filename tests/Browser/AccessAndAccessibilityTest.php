@@ -132,7 +132,7 @@ test('a wrong password is refused with an understandable message', function (): 
     BrowserJourney::open(route('login'), 'input[name=email]')
         ->fill('email', $user->email)
         ->fill('password', 'salah-sekali')
-        ->press('Log in')
-        ->assertSee('These credentials do not match our records.')
+        ->press('Masuk')
+        ->assertSee('Email atau kata sandi tidak cocok.')
         ->assertPathIs('/login');
 });

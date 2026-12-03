@@ -555,7 +555,7 @@ new #[Title('Template scorecard')] class extends GuardedPage {
             <x-ui.panel :title="__('Header draft').' v'.$latest->version_number">
                 <form wire:submit="saveHeader" class="grid gap-4">
                     <x-ui.input name="effectiveFrom" type="date" :label="__('Berlaku mulai')" wire:model="effectiveFrom" />
-                    <x-ui.input name="signoffReference" :label="__('Referensi sign-off bisnis')" :hint="__('Wajib sebelum review. Bobot PRD masih draft (DEC-003).')" wire:model="signoffReference" />
+                    <x-ui.input name="signoffReference" :label="__('Referensi sign-off bisnis')" :hint="__('Wajib sebelum review. Bobot di PRD masih draft dan belum disetujui.')" wire:model="signoffReference" />
                     <x-ui.textarea name="notes" :label="__('Catatan')" wire:model="notes" />
                     <div><x-ui.button type="submit">{{ __('Simpan header') }}</x-ui.button></div>
                 </form>

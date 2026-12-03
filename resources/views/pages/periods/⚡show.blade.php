@@ -266,7 +266,7 @@ new #[Title('Periode penilaian')] class extends GuardedPage {
 @endphp
 
 <div class="flex flex-col gap-6">
-    <x-ui.page-header :title="$period->name" :description="$period->code.' · '.$period->period_type->label().' · '.$period->starts_on.' — '.$period->ends_on.' · '.$period->scopeUnit->code">
+    <x-ui.page-header :title="$period->name" :description="$period->code.' · '.$period->period_type->label().' · '.\App\Support\Ui\DisplayFormat::dateRange($period->starts_on, $period->ends_on).' · '.$period->scopeUnit->code">
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('periods.index')" wire:navigate>{{ __('Kembali ke daftar periode') }}</x-ui.button>
         </x-slot:actions>
@@ -292,7 +292,7 @@ new #[Title('Periode penilaian')] class extends GuardedPage {
         <div>
             <dt class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('Dibuka') }}</dt>
             <dd class="text-sm">
-                {{ $period->opened_at ? $period->opened_at->setTimezone($period->timezone)->format('Y-m-d H:i').' · '.($period->openedBy?->name ?? __('Sistem')) : '—' }}
+                {{ $period->opened_at ? \App\Support\Ui\DisplayFormat::dateTime($period->opened_at, $period->timezone).' · '.($period->openedBy?->name ?? __('Sistem')) : '—' }}
             </dd>
         </div>
         <div class="sm:col-span-2">
@@ -398,7 +398,7 @@ new #[Title('Periode penilaian')] class extends GuardedPage {
 
             @if ($assignments['summary']['approver_gaps'] > 0)
                 <x-ui.alert variant="warning" :title="__('Jalur approver belum lengkap')">
-                    {{ __('Approver per team belum diputuskan (DEC-002). Tahap tanpa approver ditampilkan apa adanya; sistem tidak mengisi pengganti.') }}
+                    {{ __('Approver per team belum diputuskan manajemen. Tahap tanpa approver ditampilkan apa adanya; sistem tidak mengisi pengganti.') }}
                 </x-ui.alert>
             @endif
 

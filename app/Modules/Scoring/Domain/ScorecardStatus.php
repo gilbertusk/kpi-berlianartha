@@ -18,7 +18,7 @@ enum ScorecardStatus: string
     public const BLOCKERS = [
         'no_lines' => 'Scorecard tidak memiliki KPI yang berlaku untuk subjek ini.',
         'kpi_blocked' => 'Ada KPI yang belum dapat dinilai (lihat status per KPI).',
-        'weight_not_100' => 'Total bobot KPI yang berlaku untuk subjek ini bukan 100%. Aturan normalisasi bobot belum diputuskan (DEC-003/DEC-004).',
+        'weight_not_100' => 'Total bobot KPI yang berlaku untuk subjek ini bukan 100%. Aturan normalisasi bobot belum diputuskan.',
         'not_applicable_blocked' => 'Ada KPI N/A dan aturan scorecard menahan perhitungan sampai diputuskan.',
         'no_scored_kpi' => 'Tidak ada KPI yang dinilai, sehingga skor akhir tidak dapat dihitung.',
         'rating_out_of_range' => 'Skor akhir berada di luar seluruh rating band aturan scorecard.',

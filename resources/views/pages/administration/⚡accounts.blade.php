@@ -220,7 +220,7 @@ new #[Title('Akun')] class extends GuardedPage {
                     <x-ui.status-badge :status="$account->isActive() ? 'success' : 'danger'">{{ $account->status->label() }}</x-ui.status-badge>
                 </td>
                 <td class="px-4 py-3 font-mono text-xs">{{ $account->employee?->employee_number ?? '—' }}</td>
-                <td class="px-4 py-3">{{ $account->last_login_at?->setTimezone(config('app.business_timezone'))->format('Y-m-d H:i') ?? '—' }}</td>
+                <td class="px-4 py-3">{{ \App\Support\Ui\DisplayFormat::dateTime($account->last_login_at, config('app.business_timezone')) }}</td>
                 <td class="px-4 py-3">{{ $account->two_factor_confirmed_at ? __('Aktif') : __('Tidak') }}</td>
                 <td class="px-4 py-3">
                     @if ($this->canManage && $account->id !== auth()->id())

@@ -106,7 +106,7 @@ new #[Title('Integrasi')] class extends GuardedPage {
 }; ?>
 
 @php
-    $local = fn ($moment): string => $moment === null ? '—' : app(\App\Modules\Shared\Application\Time\BusinessTime::class)->toBusiness($moment)->format('Y-m-d H:i');
+    $local = fn ($moment): string => $moment === null ? '—' : \App\Support\Ui\DisplayFormat::dateTime($moment, config('app.business_timezone'));
     $restricted = collect($this->overview)->mapWithKeys(fn (array $row): array => [$row['connection']->key => $row['connection']->restricted])->all();
     $tone = fn (string $status): string => match ($status) { 'PROVEN', 'committed', 'applied' => 'success', 'BLOCKED', 'quarantined', 'dead_letter', 'failed' => 'danger', 'DEFERRED', 'duplicate' => 'neutral', default => 'info' };
 @endphp
@@ -120,7 +120,7 @@ new #[Title('Integrasi')] class extends GuardedPage {
     @include('pages.administration.partials.feedback', ['keys' => ['action']])
 
     <x-ui.alert variant="warning" :title="__('Belum ada koneksi runtime yang terbukti')">
-        {{ __('Sistem sumber, metode akses, owner, SLA, dan kredensial belum disetujui (DEC-008, DEC-016). Kontrak file, pipeline staging, dan alat migrasi diuji dengan data fixture; status PROVEN hanya diberikan setelah bukti runtime pada sistem nyata.') }}
+        {{ __('Sistem sumber, metode akses, owner, SLA, dan kredensial belum disetujui manajemen dan IT. Kontrak file, pipeline staging, dan alat migrasi diuji dengan data fixture; status PROVEN hanya diberikan setelah bukti runtime pada sistem nyata.') }}
     </x-ui.alert>
 
     <x-ui.table-shell :caption="__('Koneksi')" :columns="[__('Koneksi'), __('Status'), __('System of record'), __('Run terakhir'), __('Sukses terakhir'), __('Watermark'), __('Baris / diterima / ditolak / duplikat'), __('Retry / dead-letter'), __('Exception terbuka'), __('Rekonsiliasi'), __('Aksi')]">

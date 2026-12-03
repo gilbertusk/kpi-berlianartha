@@ -281,7 +281,7 @@ new #[Title('Role & scope')] class extends GuardedPage {
     @endif
 
     @if ($this->canManage)
-        <x-ui.panel :title="__('Berikan role')" :description="__('Approver aktual per team mengikuti DEC-002 dan belum diisi otomatis.')">
+        <x-ui.panel :title="__('Berikan role')" :description="__('Approver aktual per team belum diputuskan manajemen dan belum diisi otomatis.')">
             <form wire:submit="grant" class="grid gap-4 sm:grid-cols-2">
                 <x-ui.select name="grantUser" :label="__('Pengguna')" required :placeholder="__('Pilih akun aktif')" :options="$this->userOptions" wire:model="grantUser" />
                 <x-ui.select name="grantRole" :label="__('Role')" required :placeholder="__('Pilih role')" :options="collect(Role::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->all()" wire:model.live="grantRole" />

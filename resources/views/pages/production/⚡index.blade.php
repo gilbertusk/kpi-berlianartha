@@ -113,7 +113,7 @@ new #[Title('Produksi')] class extends GuardedPage {
         }
 
         return $calendar === null
-            ? __('Belum ada kalender shift yang disetujui (DEC-015): aktual produksi dan packing belum dapat diimpor.')
+            ? __('Belum ada kalender shift yang disetujui: aktual produksi dan packing belum dapat diimpor.')
             : __('Kalender shift :version (:label), berlaku sejak :from; shift lewat tengah malam dihitung pada tanggal :anchor.', ['version' => $calendar->version, 'label' => $calendar->label, 'from' => $calendar->effectiveFrom, 'anchor' => $calendar->overnightAnchor === 'start' ? __('mulai') : __('selesai')]);
     }
 
@@ -234,7 +234,7 @@ new #[Title('Produksi')] class extends GuardedPage {
     $link = 'font-medium text-brand-800 underline hover:no-underline dark:text-brand-200';
     $tone = fn (string $status): string => match ($status) { 'committed' => 'success', 'rejected' => 'neutral', default => 'info' };
     $statusLabel = ['staged' => __('Staged'), 'committed' => __('Committed'), 'rejected' => __('Ditolak')];
-    $local = fn ($moment): string => $moment === null ? '—' : app(\App\Modules\Shared\Application\Time\BusinessTime::class)->toBusiness($moment)->format('Y-m-d H:i');
+    $local = fn ($moment): string => $moment === null ? '—' : \App\Support\Ui\DisplayFormat::dateTime($moment, config('app.business_timezone'));
     $access = app(ProductionAccess::class);
 @endphp
 
