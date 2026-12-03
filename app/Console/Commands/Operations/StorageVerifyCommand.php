@@ -19,9 +19,11 @@ use Illuminate\Support\Facades\DB;
 #[Description('Verify a storage snapshot against its manifest and the database metadata')]
 final class StorageVerifyCommand extends Command
 {
+    use ReadsStringInput;
+
     public function handle(): int
     {
-        $directory = rtrim((string) $this->argument('directory'), '/\\');
+        $directory = rtrim($this->stringArgument('directory'), '/\\');
         $manifest = json_decode((string) @file_get_contents("{$directory}/MANIFEST.json"), true);
 
         if (! is_array($manifest) || ! is_array($manifest['objects'] ?? null)) {

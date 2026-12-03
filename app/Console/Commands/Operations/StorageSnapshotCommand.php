@@ -19,10 +19,12 @@ use RuntimeException;
 #[Description('Copy all objects of a disk to a local directory with a checksum manifest')]
 final class StorageSnapshotCommand extends Command
 {
+    use ReadsStringInput;
+
     public function handle(): int
     {
-        $directory = rtrim((string) $this->argument('directory'), '/\\');
-        $disk = (string) $this->option('disk');
+        $directory = rtrim($this->stringArgument('directory'), '/\\');
+        $disk = $this->stringOption('disk');
 
         if (is_dir($directory) && (scandir($directory) ?: []) !== ['.', '..']) {
             $this->components->error('Direktori tujuan harus kosong.');

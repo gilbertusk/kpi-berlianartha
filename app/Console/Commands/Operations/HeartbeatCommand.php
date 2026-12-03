@@ -13,9 +13,11 @@ use Illuminate\Console\Command;
 #[Description('Record or verify the liveness heartbeat of a long-running process')]
 final class HeartbeatCommand extends Command
 {
+    use ReadsStringInput;
+
     public function handle(Heartbeat $heartbeat): int
     {
-        $process = (string) $this->argument('process');
+        $process = $this->stringArgument('process');
 
         if (! in_array($process, Heartbeat::PROCESSES, true)) {
             $this->error("Proses tidak dikenal: {$process}.");

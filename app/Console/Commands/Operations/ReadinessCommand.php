@@ -34,6 +34,8 @@ use Throwable;
 #[Description('Verify database, cache, storage, and queue, and report process and integration signals')]
 final class ReadinessCommand extends Command
 {
+    use ReadsStringInput;
+
     private const HEARTBEAT_MAX_AGE = 150;
 
     public function handle(Repository $cache, Heartbeat $heartbeat): int
@@ -41,7 +43,7 @@ final class ReadinessCommand extends Command
         $results = [
             $this->check('database', true, fn () => DB::connection($this->databaseConnection())->select('select 1 as ok') !== [] ? null : 'Tidak ada hasil.'),
             $this->check('cache', true, fn () => $this->cacheRoundTrip($cache)),
-            $this->check('storage', true, fn () => $this->storageRoundTrip((string) $this->option('disk'))),
+            $this->check('storage', true, fn () => $this->storageRoundTrip($this->stringOption('disk'))),
             $this->check('queue', true, fn () => $this->queueSize()),
             $this->check('scheduler_heartbeat', false, fn () => $heartbeat->isFreshAnywhere('scheduler', self::HEARTBEAT_MAX_AGE) ? null : 'Heartbeat scheduler tidak ada atau terlambat.'),
             $this->check('worker_heartbeat', false, fn () => $heartbeat->isFreshAnywhere('worker', self::HEARTBEAT_MAX_AGE) ? null : 'Heartbeat worker tidak ada atau terlambat.'),

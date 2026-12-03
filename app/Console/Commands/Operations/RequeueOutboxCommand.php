@@ -18,13 +18,15 @@ use Illuminate\Console\Command;
  */
 final class RequeueOutboxCommand extends Command
 {
+    use ReadsStringInput;
+
     protected $signature = 'ops:outbox-requeue {message : Public id of a dead-lettered outbox message} {--reason= : Why it is requeued}';
 
     protected $description = 'Requeue one dead-lettered transactional outbox message';
 
     public function handle(TransactionBoundary $transactions, AuditRecorder $audit): int
     {
-        $reason = trim((string) $this->option('reason'));
+        $reason = trim($this->stringOption('reason'));
 
         if ($reason === '') {
             $this->components->error('Alasan (--reason) wajib diisi.');
@@ -33,7 +35,7 @@ final class RequeueOutboxCommand extends Command
         }
 
         $requeued = $transactions->run(function () use ($audit, $reason): bool {
-            $message = OutboxMessage::query()->where('public_id', (string) $this->argument('message'))->whereNull('processed_at')->whereNotNull('failed_at')->lockForUpdate()->first();
+            $message = OutboxMessage::query()->where('public_id', $this->stringArgument('message'))->whereNull('processed_at')->whereNotNull('failed_at')->lockForUpdate()->first();
 
             if ($message === null) {
                 return false;
