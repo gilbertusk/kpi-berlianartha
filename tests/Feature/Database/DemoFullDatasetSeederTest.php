@@ -39,7 +39,8 @@ test('the full local demo covers every period stage and module and is idempotent
 
     $this->seed(DemoFullDatasetSeeder::class);
 
-    expect(AssessmentPeriod::query()->pluck('status', 'code')->map->value->all())->toBe([
+    // Ordered explicitly: PostgreSQL returns updated rows in a different physical order than SQLite.
+    expect(AssessmentPeriod::query()->orderBy('code')->pluck('status', 'code')->map->value->all())->toBe([
         'DEMO-2026-09' => PeriodStatus::Locked->value,
         'DEMO-2026-10' => PeriodStatus::Review->value,
         'DEMO-2026-11' => PeriodStatus::InProgress->value,
