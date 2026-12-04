@@ -2556,3 +2556,12 @@ Stack utama di port 8088 masih aktif dengan UI baru:
 - `c4245be` (`vite-plus` 1.6.0): run [`47065331561`](https://github.com/gilbertusk/kpi-berlianartha/actions/runs/47065331561) lulus di keenam job setelah job `frontend` dijalankan ulang (percobaan 1: `npm ci` timeout `EIDLETIMEOUT` ke registry, tanpa perubahan kode).
 - `8678ef8` (keterbacaan UI): run [`47088621180`](https://github.com/gilbertusk/kpi-berlianartha/actions/runs/47088621180) lulus pada percobaan pertama di keenam job (`php-quality`, `tests` PostgreSQL 18 + Redis, `e2e`, `frontend`, `compose-smoke`, `docker-image`).
 - Status Step 20 tetap **BLOCKED / NO-GO**; Step 21 belum dimulai.
+
+### Addendum 2026-12-04 — redesign halaman masuk, halaman sambutan dihapus
+
+**Status Step 20 tidak berubah:** tetap **BLOCKED / NO-GO**. Perubahan tampilan saja; alur autentikasi (Fortify, throttle, passkey, 2FA) tidak berubah.
+
+- **Atas permintaan pemilik:** halaman sambutan `/` (`welcome.blade.php`) dihapus. `/` kini mengalihkan tamu ke `/login` dan pengguna yang sudah masuk ke `/dashboard` (middleware `guest`); nama rute `home` tetap ada untuk redirect logout Fortify.
+- **Halaman masuk dan layout tamu (`layouts/auth/simple`) didesain ulang:** layar lebar memakai panel biru tua dengan tanda berupa label tenun (produk perusahaan, digambar dengan CSS tanpa gambar eksternal sehingga CSP tidak berubah) dan satu kalimat fungsi sistem; layar sempit menampilkan label versi ringkas di atas form. Form: judul "Masuk", label "Email kantor", kolom dan tombol setinggi 48 px, "Ingat saya" dan "Lupa kata sandi?" dalam satu baris, passkey tetap opsi sekunder, serta petunjuk menghubungi admin sistem atau HR bila belum punya akun atau akun terkunci. Pesan status (mis. tautan reset terkirim) tampil sebagai kotak berwarna dengan `role="status"`.
+- **Test:** `GuestAccessTest` diganti menjadi dua test redirect (`/` → `/login` untuk tamu, `/` → `/dashboard` untuk pengguna masuk); test browser password salah memilih tombol lewat `data-test="login-button"` karena judul dan tombol sama-sama "Masuk".
+- **Bukti lokal:** Pint PASS; PHPStan 0 error; `npm run build` berhasil; `php artisan test --parallel` → 1.099 PASS, 3 SKIP, 0 FAIL; `php artisan test --testsuite=Browser` → 18/18 PASS, 198 assertion, dua kali berturut-turut (termasuk axe, login dengan keyboard saja, dan password salah). Pada percobaan pertama sebelum perbaikan test, satu timeout 5000 ms pada halaman peran Management muncul sekali dan tidak berulang.

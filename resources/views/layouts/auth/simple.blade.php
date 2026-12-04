@@ -3,23 +3,30 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-zinc-50 antialiased dark:bg-zinc-900">
-        <div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-white p-6 md:p-10 dark:bg-zinc-900">
-            <div class="flex w-full max-w-sm flex-col gap-6">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-3 text-center" wire:navigate>
-                    <span class="flex size-12 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
-                        <x-app-logo-icon class="size-7" />
-                    </span>
-                    <span class="flex flex-col">
-                        <span class="text-base font-semibold text-zinc-900 dark:text-white">{{ __('Sistem KPI') }}</span>
-                        <span class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('PT Berlian Artha Label') }}</span>
-                    </span>
-                </a>
-                <div class="flex flex-col gap-6">
+    <body class="min-h-screen bg-white antialiased dark:bg-zinc-900">
+        <main class="grid min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            {{-- Brand panel: wide screens only. --}}
+            <div class="hidden flex-col bg-brand-900 px-12 py-12 text-white lg:flex">
+                <div class="my-auto flex flex-col gap-10">
+                    @include('partials.woven-label', ['size' => 'lg'])
+                    <p class="max-w-xs text-lg leading-relaxed text-brand-50">
+                        {{ __('Isi aktual, pantau scorecard, dan setujui hasil tim di satu tempat.') }}
+                    </p>
+                </div>
+
+                <p class="text-sm text-brand-200">{{ __('Hanya untuk karyawan PT Berlian Artha Label.') }}</p>
+            </div>
+
+            <div class="flex flex-col px-6 py-8 sm:px-10 lg:justify-center lg:px-16">
+                <div class="mx-auto flex w-full max-w-sm flex-col gap-8">
+                    <div class="lg:hidden">
+                        @include('partials.woven-label', ['size' => 'sm'])
+                    </div>
+
                     {{ $slot }}
                 </div>
             </div>
-        </div>
+        </main>
 
         @persist('toast')
             <flux:toast.group>

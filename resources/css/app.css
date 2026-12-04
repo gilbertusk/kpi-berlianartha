@@ -187,6 +187,22 @@ select:focus[data-flux-control] {
     }
 
     /*
+     * Sign-in mark: a woven label. Two fine crossing line sets imitate the
+     * weave (warp and weft); the folds are slightly darker. Pure CSS, so the
+     * strict CSP (img-src 'self' data:) needs no extra source.
+     */
+    .woven-label {
+        background-color: #f6f2e8;
+        background-image:
+            repeating-linear-gradient(0deg, rgb(30 58 138 / 0.05) 0 1px, transparent 1px 3px),
+            repeating-linear-gradient(90deg, rgb(30 58 138 / 0.04) 0 1px, transparent 1px 3px);
+    }
+
+    .woven-label-fold {
+        background-color: #ebe5d6;
+    }
+
+    /*
      * Opt-in card layout below the sm breakpoint (class "ui-table-stack" on
      * x-ui.table-shell): each row becomes a card and each cell shows its
      * column name from data-label. Some screen readers drop table semantics

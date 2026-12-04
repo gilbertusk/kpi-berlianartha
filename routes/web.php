@@ -8,7 +8,8 @@ use App\Modules\Scoring\Http\ScorecardExportController;
 use App\Modules\Target\Http\TargetImportTemplateController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+// No landing page: guests go straight to sign-in, signed-in users to their dashboard.
+Route::redirect('/', '/login')->middleware('guest')->name('home');
 
 Route::middleware(['auth', 'verified', 'mfa'])->group(function () {
     // Step 11 — role dashboards, notifications, team page, and daily team review.
