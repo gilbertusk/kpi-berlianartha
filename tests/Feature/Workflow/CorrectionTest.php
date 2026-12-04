@@ -26,7 +26,9 @@ use Tests\Support\WorkflowScenario;
 
 beforeEach(function (): void {
     $this->travelTo(AccessFixtures::now());
-    $this->scenario = new WorkflowScenario;
+    // SC-DSO accepts two input decimals, so a stored decimal(4) proposal ("80.5000")
+    // is exercised by the decimal-correction test below.
+    $this->scenario = new WorkflowScenario(dsoOverrides: ['decimal_places' => 2]);
     $this->corrections = app(CorrectionService::class);
 });
 
@@ -275,4 +277,19 @@ test('the correction queue never shows an account the requests about its own res
     WorkflowScenario::flushAccess();
 
     expect($query->corrections($scenario->scorecards->staff))->toHaveCount(0);
+});
+
+test('an approved correction keeps a decimal value on a KPI that limits input decimals', function (): void {
+    // The request stores the proposed value as decimal(4) ("80.5000"); approving
+    // it on a KPI that accepts two decimals must not refuse the padding zeros.
+    $scenario = $this->scenario;
+    $scenario->approveEverything();
+    $hr = $scenario->hr();
+    $actual = $scenario->actual('SC-DSO', 'AR-001');
+
+    $request = $this->corrections->request(WorkflowScenario::actor($hr), $hr, $actual->id, '80.5', null, 'Salah input aging report', 'BA-TEST-002');
+    $approved = $this->corrections->approve(WorkflowScenario::actor($scenario->management), $scenario->management, $request->id, $request->lock_version, 'Disetujui');
+
+    expect($approved->status)->toBe(CorrectionStatus::Approved)
+        ->and(KpiActualVersion::query()->where('kpi_actual_id', $actual->id)->orderByDesc('version_number')->value('actual_value'))->toBe('80.5000');
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands\Operations;
 
 use App\Modules\Integration\Application\ConnectionRegistry;
+use App\Support\Demo\DemoParameters;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -37,6 +38,7 @@ final class SecurityCheckCommand extends Command
             ['Cookie sesi HttpOnly', true, Config::get('session.http_only') === true],
             ['Cookie sesi SameSite lax/strict', true, in_array(Config::get('session.same_site'), ['lax', 'strict'], true)],
             ['Koneksi integrasi aktif lengkap (kunci ≥ 32 karakter, akun layanan)', true, $integration === []],
+            ['Tidak ada parameter DEMO (KPI_DEMO_PARAMETERS mati, tidak ada aturan/kode berlabel DEMO)', true, ! DemoParameters::present()],
             ['Data sesi dienkripsi (SESSION_ENCRYPT)', false, Config::get('session.encrypt') === true],
             ['Log terstruktur JSON (LOG_STACK=json)', false, in_array('json', $channels, true)],
             ['Level log bukan debug', false, ! in_array(Config::get('logging.channels.json.level', Config::get('logging.channels.single.level')), ['debug'], true)],

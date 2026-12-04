@@ -43,8 +43,9 @@ final class WorkflowScenario
 
     /**
      * @param  (Closure(ScorecardScenario): void)|null  $beforeOpen  extra accounts or roles for the approver snapshot
+     * @param  array<string, mixed>  $dsoOverrides  extra definition content for SC-DSO
      */
-    public function __construct(bool $enterReview = true, ?Closure $beforeOpen = null)
+    public function __construct(bool $enterReview = true, ?Closure $beforeOpen = null, array $dsoOverrides = [])
     {
         $manager = null;
         $management = null;
@@ -56,7 +57,7 @@ final class WorkflowScenario
             if ($beforeOpen !== null) {
                 $beforeOpen($scorecards);
             }
-        });
+        }, $dsoOverrides);
 
         /** @var User $manager */
         /** @var User $management */

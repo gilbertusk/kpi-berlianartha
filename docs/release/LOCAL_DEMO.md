@@ -66,3 +66,34 @@ Perintah itu **mempertahankan volume demo**. Jangan menghapus checkout/volume ta
 - `dev.ps1 seed`: 25 unit organisasi, 13 akun fiktif `[DEV]`, 252 kandidat PRD DRAFT; query pada database demo: KPI published **0**, template published **0**.
 - HTTP dari host: `/health` 200, `/login` 200, `/dashboard` sebagai guest 302 ke login; Mailpit 200. Reset link akun System Admin fiktif berhasil dikirim ke Mailpit demo (respons `passwords.sent`, satu pesan; token tidak dicetak). Login autentikasi dan review UI **belum dijalankan oleh pemilik**.
 - Tidak ada akun pribadi, data pegawai nyata, atau seeder staging yang dijalankan. Tidak ada bukti staging, beban pilot, atau sign-off UAT. Step 20 tetap **BLOCKED**.
+
+## Dataset DEMO lengkap (4 Desember 2026)
+
+Untuk melihat semua fitur dengan data, preview lokal dapat memakai dataset DEMO lengkap. Ini tetap **data sintetis untuk preview**: bukan KPI, target, bobot, rumus, rating, approver, SLA, kalender shift, atau taksonomi mutu yang disetujui, dan tidak mengubah `DECISION_REGISTER.md`.
+
+**Parameter DEMO** (`config/demo.php`) hanya aktif bila `APP_ENV=local` **dan** `KPI_DEMO_PARAMETERS=true`. Isinya: satu aturan scorecard dengan rating band `[DEMO] Perlu perbaikan / Cukup / Baik / Sangat baik`, ambang KPI merah 80, kalender `[DEMO] 3 shift x 8 jam`, empat aturan pengingat, serta kode mutu `DEMO-*`. Semua referensi sign-off berbunyi `LOCAL-DEMO — bukan keputusan bisnis`. Konfigurasi bisnis (`config/scoring.php`, `notifications.php`, `production.php`, `quality.php`) tetap kosong. `ops:security-check` menandai **FAIL kritis** bila flag menyala atau ada nilai berlabel DEMO, sehingga parameter ini tidak bisa lolos ke production.
+
+**Menjalankan** (database lokal dihapus dan diisi ulang):
+
+```text
+# .env lokal saja
+KPI_DEMO_PARAMETERS=true
+ORGANIZATION_REFERENCE_EFFECTIVE_FROM=2026-01-01   # agar periode beberapa bulan ke belakang valid
+
+docker compose exec app php artisan migrate:fresh
+docker compose exec app php artisan db:seed
+```
+
+`DatabaseSeeder` memanggil `DemoFullDatasetSeeder` bila flag menyala, dan `DevelopmentDemoSeeder` (tiga team) bila tidak. Seeder menolak environment selain `local` dan menolak berjalan tanpa parameter DEMO.
+
+**Isi dataset** (semua lewat service aplikasi, jadi aturan, audit, dan outbox tetap berlaku):
+
+| Bagian | Isi |
+|---|---|
+| Akun | 13 akun `[DEV]` + 13 akun `[DEMO]` (HR kedua, Team Leader QC/PPIC/Flexo/Design A/R&D Costing, staff/operator tambahan) |
+| KPI & template | 21 team × 3 KPI individu dari daftar kandidat PRD + 1 KPI team per team; template individu dan team per team |
+| Periode | 4 periode bulanan: bulan −3 **Locked** (dengan 1 koreksi disetujui), bulan −2 **Review** (approval tersebar di semua tahap, 1 koreksi menunggu), bulan −1 **In progress** (aktual campuran: terverifikasi, menunggu, ditolak, draft, kosong), bulan ini **Open** (target sebagian disetujui) |
+| Skor | Scorecard individu dan team dihitung; rating dan tren antarperiode tampil |
+| Modul | Team review Woven (3 masalah, corrective action di tiap status, coaching note), piutang (aging semua bucket, alokasi, faktur pajak), produksi (work order, output, packing, pengiriman, stok, board PPIC), mutu (inspeksi QC, 3 NCR), revisi design dan costing, 2 run integrasi dengan exception, notifikasi in-app |
+
+Password akun mengikuti `DEV_SEED_PASSWORD`; bila kosong, password acak dicetak sekali di terminal. Bukti tidak di-scan malware pada demo lokal.

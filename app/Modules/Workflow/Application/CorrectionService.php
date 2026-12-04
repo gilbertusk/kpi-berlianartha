@@ -26,6 +26,7 @@ use App\Modules\Shared\Application\Transactions\TransactionBoundary;
 use App\Modules\Shared\Application\Validation\GuardsInput;
 use App\Modules\Shared\Domain\Exceptions\BusinessRuleViolation;
 use App\Modules\Shared\Domain\Exceptions\ConcurrencyConflict;
+use App\Modules\Target\Domain\TargetValueRules;
 use App\Modules\Workflow\Domain\CorrectionStatus;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\CorrectionRequest;
 use Brick\Math\BigDecimal;
@@ -170,7 +171,9 @@ final readonly class CorrectionService
                 $request->requested_by_user_id,
                 $actor,
                 $actual->id,
-                $request->proposed_entry_kind === EntryKind::NotApplicable ? null : $request->proposed_value,
+                // Stored as decimal(4) ("80.5000"); passed on without padding zeros so a
+                // KPI with fewer input decimals accepts the value it already validated.
+                $request->proposed_entry_kind === EntryKind::NotApplicable ? null : TargetValueRules::display($request->proposed_value),
                 $request->proposed_note,
                 $request->reason,
             );

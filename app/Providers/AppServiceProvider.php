@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Demo\DemoParameters;
 use App\Support\Operations\Heartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Queue\Events\Looping;
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureOperations();
+
+        // Local preview only: synthetic DEMO parameters (config/demo.php).
+        DemoParameters::applyIfAllowed((string) $this->app->environment());
     }
 
     /**
