@@ -157,7 +157,11 @@ services:
 
   redis:
     image: redis:8.10.2-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    # Local dev only. Docker Desktop on Windows can stop mid-write, leaving a
+    # truncated AOF tail; Redis then refuses to start. Discard a corrupt tail
+    # of up to 4 KB on load (cache/queue data; the system of record is
+    # PostgreSQL) instead of needing a manual redis-check-aof --fix.
+    command: ["redis-server", "--appendonly", "yes", "--aof-load-corrupt-tail-max-size", "4096"]
     volumes:
       - redis-data:/data
     healthcheck:

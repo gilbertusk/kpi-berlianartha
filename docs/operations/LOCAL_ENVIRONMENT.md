@@ -34,7 +34,7 @@ Laravel Horizon belum dipasang. Worker memakai `queue:work` bawaan; Horizon (dan
 | `scheduler` | build `development` | — | sama dengan app | `ops:heartbeat scheduler --check --max-age=150` |
 | `nginx` | `nginx:1.30.5-alpine` | `127.0.0.1:8088` (`APP_PORT`) | bind `public/` (read-only) | `GET /health` berisi `"status":"ok"` |
 | `postgres` | `postgres:18.6-alpine` | **tidak dipublish** | `postgres-data` | `pg_isready` |
-| `redis` | `redis:8.2.10-alpine` (AOF aktif) | **tidak dipublish** | `redis-data` | `redis-cli ping` |
+| `redis` | `redis:8.10.2-alpine` (AOF aktif; ekor AOF rusak ≤ 4 KB dibuang saat start) | **tidak dipublish** | `redis-data` | `redis-cli ping` |
 | `seaweedfs` (S3) | `chrislusf/seaweedfs:4.48` | `127.0.0.1:8333` (`S3_PORT`) | `seaweedfs-data` | `GET /healthz` |
 | `mailpit` | `axllent/mailpit:v1.31.3` | `127.0.0.1:8025` (`MAILPIT_PORT`) | — | `mailpit readyz` |
 | `assets` (one-shot) | `node:24.15.0-trixie-slim`, UID developer | — | bind file build (ro) + `public/`, `vendor` (ro), `node_modules` di tmpfs | exit 0 |
