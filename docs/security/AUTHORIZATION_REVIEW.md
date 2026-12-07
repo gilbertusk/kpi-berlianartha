@@ -27,7 +27,7 @@ Setiap halaman memeriksa akses di `mount()` dan setiap action memeriksa ulang ca
 | KPI | `kpi.*` | `KpiGovernanceAccessTest` (detail mengikuti unit pemilik, kamus/usage tidak membocorkan di luar scope, forged create/edit/publish/retire, pengaju tidak mem-publish versinya), `VersionTimelineTest` |
 | Periode & target | `periods.*` | `PeriodPagesTest` (periode di luar scope tidak dapat dibuka lewat URL, forged action role read-only, HR departemen, halaman basi), `AssignmentSnapshotTest` |
 | Aktual & bukti | `actuals.*` | `ActualPagesTest`, `ActualLifecycleTest` (pegawai hanya aktual sendiri, TL hanya timnya, forged action role read-only), `ActualImportTest` |
-| Scorecard | `scorecards.*` | `ScorecardPagesTest` (scorecard individu hanya pegawai/HR/auditor, hitung ulang hanya HR walau forged) |
+| Scorecard | `scorecards.*` | `ScorecardPagesTest` (scorecard individu hanya pegawai/HR/auditor, hitung ulang hanya HR walau forged); `ScorecardExcelExportTest` (panel ekspor Excel hanya untuk akun yang boleh memakai laporan dengan filter halaman, forged export/download/retry, unit di luar scope, laporan selain scorecard ditolak) |
 | Approval & koreksi | `approvals.*` | `ApprovalPagesTest`, `ApprovalWorkflowTest` (tidak memutus tahap yang tidak dipegang, tidak memutus scorecard sendiri, delegasi hanya saat berlaku), `CorrectionGuardTest`, `CorrectionTest` |
 | Team review & notifikasi | `team.*`, `team-review.*`, notifikasi | `TeamReviewPagesTest` (forged: pemilik/tim salah, issue asing; coaching notes hanya TL), `TeamReviewTest` |
 | Dashboard & laporan | `dashboard`, `reports.index` | `DashboardTest` (angka dan periode dalam scope), `ReportCatalogTest` (laporan dan baris per scope), `ReportExportTest` |

@@ -210,6 +210,8 @@ new #[Title('Scorecard')] class extends GuardedPage {
         <x-ui.select name="state" :label="__('Status')" :placeholder="__('Semua status')" :options="ScorecardQuery::STATES" wire:model.live="state" />
     </form>
 
+    <livewire:pages::scorecards.excel-export :period-id="$period->public_id" :unit="$unit" :state="$state" :key="'excel-export-'.$period->public_id" />
+
     <x-ui.table-shell :caption="__('Rekonsiliasi scorecard (perhitungan terakhir per subjek)')" :columns="[__('Subjek'), __('Template'), __('Status'), __('Bobot dinilai / N/A'), __('Σ kontribusi'), __('Skor akhir'), __('Rating'), __('Dihitung'), __('Detail')]">
         @foreach ($this->rows as $row)
             @php($calc = $row->calculation)

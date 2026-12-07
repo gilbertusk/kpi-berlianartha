@@ -131,6 +131,7 @@ Tidak ada roll-up otomatis dari pegawai ke team, department, atau company. PRD d
 | `/periods/{period}/scorecards` | Daftar rekonsiliasi: subjek, status, skor akhir, rating; tombol hitung beralasan untuk HR; penjelasan blokir bila policy belum disetujui |
 | `/periods/{period}/scorecards/{assignment}` | Target, aktual, achievement, skor, bobot, kontribusi, rating, status data per KPI, entri sumber dan buktinya, serta perhitungan sebelumnya |
 | `/periods/{period}/scorecards/export.csv` | Ekspor rekonsiliasi sesuai scope, diaudit |
+| Panel "Ekspor ke Excel" (daftar dan detail) | Ekspor Excel lewat antrean laporan (`scorecards`, `kpi_lines`) dengan filter halaman; lihat `REPORTING.md` §3 |
 
 ## 11. Test
 

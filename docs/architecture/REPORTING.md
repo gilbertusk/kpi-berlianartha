@@ -108,6 +108,20 @@ Klasifikasi `Internal` / `Terbatas` adalah pembeda kerja, bukan kebijakan: skema
 
 Karyawan dan System Admin tidak memiliki laporan.
 
+### Ekspor Excel dari halaman scorecard (2026-12-07)
+
+Halaman `/periods/{period}/scorecards` dan `/periods/{period}/scorecards/{assignment}` memuat panel "Ekspor ke Excel" (komponen `pages::scorecards.excel-export`). Panel ini tidak punya jalur ekspor sendiri: ia memanggil `ExportService::request()` untuk laporan `scorecards` (ringkasan) atau `kpi_lines` (rincian per KPI), format Excel, dengan filter dari halaman.
+
+| Halaman | Filter yang dikirim |
+|---|---|
+| Daftar scorecard periode | `period`, `unit` dari pilihan Unit, `status` dari pilihan Status (hanya untuk `scorecards`; `kpi_lines` tidak punya filter status). Pencarian nama tidak ikut. |
+| Detail scorecard pegawai | `period`, `employee` = NIK subjek |
+| Detail scorecard unit | `period`, `unit` = kode unit, `level` = tipe unit; karena hierarki company → department → team, kombinasi ini hanya memuat unit itu sendiri |
+
+- Filter `unit` laporan mencakup unit di bawahnya, sedangkan filter Unit di layar daftar hanya unit itu; panel menyatakan ini.
+- Panel hanya tampil bila `ReportCatalog::authorize()` menerima laporan dengan filter tersebut dan, pada halaman detail, subjeknya berada dalam scope laporan (scorecard milik pembaca sendiri tidak pernah masuk laporan). Pegawai, dan Team Leader pada scorecard pribadinya, tidak melihat panel. Action `export`, `download`, dan `retry` diperiksa ulang di server dan dibatasi pada ekspor `scorecards`/`kpi_lines` milik akun.
+- Panel menampilkan lima ekspor terakhir akun untuk periode itu, dengan status yang diperbarui otomatis, tombol Unduh, dan Coba ulang. Semua ekspor tetap terdaftar di menu Laporan.
+
 ## 7. Keputusan yang belum ada dan batasan
 
 - **DEC-004** skor resmi dan ambang KPI merah. **DEC-009** SLA approval. **DEC-010** retensi, klasifikasi, dan kontrol ekspor. **DEC-007** ukuran data pilot dan target performa. **DEC-015/016** shift dan mesin.

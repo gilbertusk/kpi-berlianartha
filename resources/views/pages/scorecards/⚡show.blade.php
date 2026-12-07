@@ -316,4 +316,6 @@ new #[Title('Scorecard')] class extends GuardedPage {
             @endforeach
         </x-ui.table-shell>
     @endif
+
+    <livewire:pages::scorecards.excel-export :period-id="$period->public_id" :assignment-id="$subject->public_id" :key="'excel-export-'.$subject->public_id" />
 </div>
