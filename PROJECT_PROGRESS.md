@@ -2606,3 +2606,9 @@ Stack utama di port 8088 masih aktif dengan UI baru:
 - **Perubahan:** `composer update web-auth/webauthn-lib spomky-labs/cbor-php spomky-labs/pki-framework --with-dependencies`. Hanya minor/patch, `composer.json` tidak berubah: `web-auth/webauthn-lib` 5.3.18, `spomky-labs/pki-framework` 1.6.4, `spomky-labs/cbor-php` 3.5.0, `web-auth/cose-lib` 4.9.0, `phpstan/phpdoc-parser` 2.6.1, `symfony/polyfill-mbstring` dan `polyfill-intl-grapheme` 1.44.1; `spomky-labs/aes-key-wrap` 7.0.1 ditambahkan sebagai dependensi baru `cose-lib`.
 - **Bukti lokal (PHP 8.4.25):** `composer validate --strict` valid; `composer audit` → tidak ada advisory; Pint PASS; PHPStan 0 error; `php artisan test --parallel` → 1.124 PASS, 3 SKIP, 0 FAIL (15.308 assertion; termasuk test passkey); `php artisan test --testsuite=Browser` → 19/19 PASS, 208 assertion, dua kali berturut-turut. Image Docker dan PostgreSQL menunggu GitHub Actions.
 - PR Dependabot #47 (`composer-minor-patch`) tetap terbuka dan belum direview.
+
+### Addendum 2026-12-07 — bukti GitHub Actions ekspor Excel scorecard dan perbaikan dependency
+
+- `670a5fa` (ekspor Excel dari halaman scorecard): run [`47794813357`](https://github.com/gilbertusk/kpi-berlianartha/actions/runs/47794813357) — lima job lulus, termasuk `tests` (PostgreSQL 18 + Redis) dan `e2e`; `php-quality` gagal hanya karena advisory Composer baru pada pustaka passkey (lihat addendum sebelumnya).
+- `c7925d5` (update `web-auth/webauthn-lib`, `spomky-labs/pki-framework`, `spomky-labs/cbor-php`): run [`47802018648`](https://github.com/gilbertusk/kpi-berlianartha/actions/runs/47802018648) lulus pada percobaan pertama di keenam job (`php-quality`, `tests` PostgreSQL 18 + Redis, `e2e`, `frontend`, `compose-smoke`, `docker-image`). Ekspor Excel scorecard dan perbaikan dependency kini terbukti di CI.
+- Status Step 20 tetap **BLOCKED / NO-GO**; Step 21 belum dimulai.
