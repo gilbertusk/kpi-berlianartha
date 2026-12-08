@@ -7,8 +7,10 @@ namespace App\Modules\Reporting\Application\Reports;
 use App\Models\User;
 use App\Modules\IdentityAccess\Application\UnitScope;
 use App\Modules\IdentityAccess\Domain\Capability;
+use App\Modules\KpiGovernance\Domain\Vocabulary;
 use App\Modules\KpiGovernance\Infrastructure\Persistence\Models\KpiDefinitionVersion;
 use App\Modules\PeriodAssignment\Application\PeriodVisibility;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportDefinition;
 use App\Modules\Reporting\Application\ReportFilters;
@@ -22,7 +24,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * with the rules that decide a score. Readable with `kpi_definition.view`
  * in the `target.view` scope.
  */
-final class KpiDefinitionReport implements ReportDefinition
+final class KpiDefinitionReport implements HasNumericColumns, ReportDefinition
 {
     public function __construct(
         private readonly ReportSupport $support,
@@ -51,6 +53,11 @@ final class KpiDefinitionReport implements ReportDefinition
             'Strategi skor', 'Parameter skor', 'Sumber data', 'Metode input', 'Kebutuhan bukti', 'Process owner', 'Data owner', 'Referensi sign-off',
             'Jumlah target pada periode',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Versi', 'Jumlah target pada periode'];
     }
 
     public function filters(): array
@@ -111,11 +118,14 @@ final class KpiDefinitionReport implements ReportDefinition
 
         foreach ($versions as $version) {
             yield [
-                $context->period?->code, $version->definition->code, (string) $version->version_number, $version->name, $version->status->value,
-                $version->evaluation_subject, $version->unit, $version->value_type, $version->direction, $version->frequency, $version->aggregation,
+                $context->period?->code, $version->definition->code, (string) $version->version_number, $version->name, $version->status->label(),
+                Vocabulary::label(Vocabulary::EVALUATION_SUBJECTS, $version->evaluation_subject), Vocabulary::label(Vocabulary::UNITS, $version->unit),
+                Vocabulary::label(Vocabulary::VALUE_TYPES, $version->value_type), Vocabulary::label(Vocabulary::DIRECTIONS, $version->direction),
+                Vocabulary::label(Vocabulary::FREQUENCIES, $version->frequency), Vocabulary::label(Vocabulary::AGGREGATIONS, $version->aggregation),
                 $version->score_strategy === null ? null : "{$version->score_strategy}@{$version->score_strategy_version}",
                 $version->score_parameters === null ? null : json_encode($version->score_parameters, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                $version->data_source, $version->input_method, $version->evidence_requirement, $version->process_owner, $version->data_owner,
+                $version->data_source, Vocabulary::label(Vocabulary::INPUT_METHODS, $version->input_method),
+                Vocabulary::label(Vocabulary::EVIDENCE_REQUIREMENTS, $version->evidence_requirement), $version->process_owner, $version->data_owner,
                 $version->signoff_reference, (string) $counts[$version->id],
             ];
         }

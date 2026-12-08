@@ -40,6 +40,19 @@ final class ReportCatalog
     }
 
     /**
+     * Columns of a report that Excel writes as numbers. Not an access check:
+     * it only describes the report's layout.
+     *
+     * @return list<string>
+     */
+    public function numericColumns(string $key): array
+    {
+        $report = $this->reports[$key] ?? null;
+
+        return $report instanceof HasNumericColumns ? $report->numericColumns() : [];
+    }
+
+    /**
      * An unknown report and a report the account may not use are refused
      * the same way.
      */

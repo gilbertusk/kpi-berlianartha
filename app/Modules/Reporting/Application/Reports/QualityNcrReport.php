@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Quality\Application\NcrQuery;
 use App\Modules\Quality\Application\QualityAccess;
 use App\Modules\Quality\Domain\NcrStage;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportDefinition;
 use App\Modules\Reporting\Application\ReportFilters;
@@ -21,7 +22,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * traceability, linked KPI version, and repeat links. Evidence and stage
  * content stay on the NCR page.
  */
-final class QualityNcrReport implements ReportDefinition
+final class QualityNcrReport implements HasNumericColumns, ReportDefinition
 {
     public function __construct(
         private readonly ReportSupport $support,
@@ -48,6 +49,11 @@ final class QualityNcrReport implements ReportDefinition
     public function columns(): array
     {
         return ['NCR', 'Tahap', 'Siklus', 'Team', 'Sumber', 'Referensi sumber', 'Kategori', 'Severity', 'Kuantitas', 'Satuan', 'Work order', 'Produk', 'Lot', 'Ditemukan', 'PIC tahap terbuka', 'Tenggat', 'Lewat tenggat (hari)', 'Pemilik', 'KPI terkait', 'Ulangan dari', 'Closed'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Siklus', 'Kuantitas', 'Lewat tenggat (hari)'];
     }
 
     public function filters(): array

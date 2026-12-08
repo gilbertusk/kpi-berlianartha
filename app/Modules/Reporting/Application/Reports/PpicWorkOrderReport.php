@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Production\Application\PpicBoard;
 use App\Modules\Production\Application\ProductionAccess;
 use App\Modules\Production\Domain\PpicStatus;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportDefinition;
 use App\Modules\Reporting\Application\ReportFilters;
@@ -20,7 +21,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * The PPIC board as a report: work orders of the latest source data with
  * board status, flags, and output progress in the planned unit.
  */
-final class PpicWorkOrderReport implements ReportDefinition
+final class PpicWorkOrderReport implements HasNumericColumns, ReportDefinition
 {
     public function __construct(
         private readonly ReportSupport $support,
@@ -47,6 +48,11 @@ final class PpicWorkOrderReport implements ReportDefinition
     public function columns(): array
     {
         return ['Work order', 'Order', 'Customer', 'Produk', 'Mesin', 'Rencana mulai', 'Rencana selesai', 'Tanggal kebutuhan', 'Material', 'Design', 'Prioritas', 'Status board', 'Overdue', 'Jadwal berubah', 'Output good per team', 'Rencana', 'Satuan', 'Perubahan status terakhir'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Rencana'];
     }
 
     public function filters(): array

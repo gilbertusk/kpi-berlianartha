@@ -6,6 +6,7 @@ namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\Operations\Domain\CostComponent;
 use App\Modules\Operations\Domain\CostingComparison;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Domain\Classification;
 
@@ -13,7 +14,7 @@ use App\Modules\Reporting\Domain\Classification;
  * Estimated versus actual per costing, version, production, and component.
  * Rows are ordered by costing and version so versions never interleave.
  */
-final class CostingComparisonReport extends OperationalRecordReport
+final class CostingComparisonReport extends OperationalRecordReport implements HasNumericColumns
 {
     protected function typeKey(): string
     {
@@ -38,6 +39,11 @@ final class CostingComparisonReport extends OperationalRecordReport
     public function columns(): array
     {
         return ['Team', 'Tanggal', 'Referensi costing', 'Versi asumsi', 'Referensi produksi', 'BOM', 'Routing', 'Komponen', 'Satuan', 'Estimasi', 'Aktual produksi', 'Selisih (aktual − estimasi)', 'Selisih relatif (%)', 'Sumber', 'Dicatat oleh'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Estimasi', 'Aktual produksi', 'Selisih (aktual − estimasi)', 'Selisih relatif (%)'];
     }
 
     public function filters(): array

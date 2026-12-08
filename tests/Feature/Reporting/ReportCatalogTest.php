@@ -134,7 +134,7 @@ test('approval, correction, definition, and audit reports show the recorded hist
 
     $history = collect(ReportHarness::rows($hr, 'approval_history', $this->period))->sole();
     expect($history['Keputusan'])->toBe('Disetujui')
-        ->and($history['Role'])->toBe('department_head')
+        ->and($history['Role'])->toBe('Department Head/Manager')
         ->and($history['Catatan'])->toBe('Sesuai');
 
     $correction = collect(ReportHarness::rows($hr, 'corrections', $this->period))->sole();
@@ -196,7 +196,7 @@ test('each role gets only the reports and rows of its scope', function (): void 
 
     // Managers see unit scorecards of their scope, never an individual employee's row.
     $head = collect(ReportHarness::rows($this->scenario->manager, 'scorecards', $this->period));
-    expect($head->where('Jenis subjek', 'employee'))->toHaveCount(0)
+    expect($head->where('Jenis subjek', 'Pegawai'))->toHaveCount(0)
         ->and($head->pluck('Kode subjek'))->toContain('PROD-WOVEN')
         ->and($head->pluck('Unit')->filter(fn (string $unit): bool => ! str_starts_with($unit, 'PROD'))->all())->toBe([])
         ->and(collect(ReportHarness::rows($this->scenario->manager, 'kpi_lines', $this->period))->pluck('Kode subjek')->unique()->all())->toBe(['PROD-WOVEN'])

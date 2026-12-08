@@ -51,6 +51,7 @@ final readonly class ExportMetadata
             ['Dibuat oleh', $this->generatedBy],
             ['Template dan versi', 'Tercantum per baris pada kolom Template, Aturan scorecard, atau Versi bila berlaku'],
             ['Klasifikasi', $this->classification->label()],
+            ['Angka', 'Kolom skor, bobot, kuantitas, dan nilai berupa angka Excel; tampilan dibatasi 4 desimal, nilai sel tetap lengkap. Nilai di atas 14 digit atau N/A tetap teks dan tidak ikut dijumlah.'],
             ['ID ekspor', $this->exportId],
         ];
     }

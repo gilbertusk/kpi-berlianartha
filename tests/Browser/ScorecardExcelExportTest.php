@@ -29,7 +29,7 @@ test('HR exports the scorecards of the chosen unit to Excel from the scorecard p
     BrowserJourney::open(route('scorecards.period', $period))
         ->assertSee('Semua scorecard dalam scope Anda')
         ->select('unit', 'PROD-WOVEN')
-        ->waitForText('Unit PROD-WOVEN dan unit di bawahnya')
+        ->waitForText('Unit Woven (PROD-WOVEN) dan unit di bawahnya')
         ->click('[data-test="excel-export-scorecards"]')
         ->waitForText('Ekspor masuk antrean.')
         ->assertSee('Unduh')

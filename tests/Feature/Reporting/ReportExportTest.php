@@ -62,9 +62,8 @@ test('an Excel export carries the same rows as the report and states its metadat
     expect($workbook['rows'])->toHaveCount(count($expected))
         ->and($workbook['header'])->toBe(array_keys($expected[0]));
 
-    foreach ($expected as $index => $row) {
-        expect($workbook['rows'][$index])->toBe(array_map(static fn (?string $cell): string => (string) $cell, array_values($row)));
-    }
+    // Numeric columns are spreadsheet numbers (80.0000 reads back as 80); the value is the same.
+    expect($workbook['rows'])->toBe(ReportHarness::asWorkbookText('scorecards', $expected));
 
     expect($workbook['info']['Laporan'])->toBe('Scorecard per subjek')
         ->and($workbook['info']['Periode'])->toContain('P-2026-11')

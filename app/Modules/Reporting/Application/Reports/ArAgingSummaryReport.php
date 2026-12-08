@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\Accounting\Application\ArQuery;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 
 /**
@@ -12,7 +13,7 @@ use App\Modules\Reporting\Application\ReportContext;
  * the control totals given at import, and the check that the buckets add up
  * to the outstanding.
  */
-final class ArAgingSummaryReport extends ArSnapshotReport
+final class ArAgingSummaryReport extends ArSnapshotReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -32,6 +33,11 @@ final class ArAgingSummaryReport extends ArSnapshotReport
     public function columns(): array
     {
         return ['Bagian', 'Keterangan', 'Jumlah dokumen', 'Nilai', 'Di antaranya dispute (jumlah)', 'Di antaranya dispute (nilai)'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Jumlah dokumen', 'Nilai', 'Di antaranya dispute (jumlah)', 'Di antaranya dispute (nilai)'];
     }
 
     public function filters(): array

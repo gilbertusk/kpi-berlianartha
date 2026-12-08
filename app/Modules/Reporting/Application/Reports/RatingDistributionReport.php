@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Reporting\Application\Reports;
 
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Scoring\Domain\ScorecardStatus;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * Number of scorecards per rating and unit, from the latest complete
  * calculation of each subject (the calculated rating, before calibration).
  */
-final class RatingDistributionReport extends ScorecardBasedReport
+final class RatingDistributionReport extends ScorecardBasedReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -33,6 +35,11 @@ final class RatingDistributionReport extends ScorecardBasedReport
     public function columns(): array
     {
         return ['Periode', 'Unit', 'Jenis subjek', 'Rating', 'Jumlah scorecard'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Jumlah scorecard'];
     }
 
     public function filters(): array
@@ -62,7 +69,7 @@ final class RatingDistributionReport extends ScorecardBasedReport
             ->get();
 
         foreach ($rows as $row) {
-            yield [$context->period?->code, (string) $row->unit_code, (string) $row->subject_type, (string) $row->rating_label, (string) $row->total];
+            yield [$context->period?->code, (string) $row->unit_code, ReportLabels::subjectType((string) $row->subject_type), (string) $row->rating_label, (string) $row->total];
         }
     }
 }

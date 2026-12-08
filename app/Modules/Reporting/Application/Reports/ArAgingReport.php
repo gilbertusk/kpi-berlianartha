@@ -6,13 +6,14 @@ namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\Accounting\Application\ArQuery;
 use App\Modules\Accounting\Domain\AgedInvoice;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 
 /**
  * Every invoice of a snapshot with outstanding amount, days past due,
  * bucket, dispute, collection owner, and next action.
  */
-final class ArAgingReport extends ArSnapshotReport
+final class ArAgingReport extends ArSnapshotReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -35,6 +36,11 @@ final class ArAgingReport extends ArSnapshotReport
             'Tanggal as-of', 'Versi bucket', 'Invoice', 'Kode customer', 'Nama customer', 'Tanggal invoice', 'Jatuh tempo', 'Mata uang', 'Nilai invoice',
             'Dialokasikan s.d. as-of', 'Outstanding', 'Hari lewat jatuh tempo', 'Bucket', 'Dispute', 'PIC penagihan', 'Tindak lanjut', 'Tanggal tindak lanjut', 'Baris sumber',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Nilai invoice', 'Dialokasikan s.d. as-of', 'Outstanding', 'Hari lewat jatuh tempo', 'Baris sumber'];
     }
 
     public function filters(): array

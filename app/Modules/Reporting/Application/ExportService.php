@@ -209,7 +209,9 @@ final readonly class ExportService
                 exportId: $export->public_id,
             );
 
-            $writer = $export->format === ReportFormat::Pdf ? new PdfExportWriter : new XlsxExportWriter;
+            $writer = $export->format === ReportFormat::Pdf
+                ? new PdfExportWriter
+                : new XlsxExportWriter($this->catalog->numericColumns($report->key()));
             $rows = $writer->write(
                 $local,
                 $metadata,

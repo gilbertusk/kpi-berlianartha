@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\IdentityAccess\Domain\Role;
+use App\Modules\IdentityAccess\Infrastructure\Persistence\Models\RoleAssignment;
 use App\Modules\Reporting\Domain\ExportStatus;
 use App\Modules\Reporting\Domain\ReportFormat;
 use App\Modules\Reporting\Infrastructure\Persistence\Models\ReportExport;
@@ -12,6 +13,7 @@ use Livewire\Livewire;
 use Tests\Support\AccessFixtures;
 use Tests\Support\ReportHarness;
 use Tests\Support\ScorecardScenario;
+use Tests\Support\WorkflowScenario;
 
 /*
  * Excel export from the scorecard pages. The page fills in the period and its
@@ -49,7 +51,7 @@ test('HR exports the scorecards of the period page to Excel with its unit and st
         ->actingAs($hr)
         ->test('pages::scorecards.period', ['period' => $this->period])
         ->assertSee('Ekspor ke Excel')
-        ->assertSee('Unit PROD-WOVEN dan unit di bawahnya')
+        ->assertSee('Unit Woven (PROD-WOVEN) dan unit di bawahnya')
         ->assertSee('Status Lengkap');
 
     Livewire::actingAs($hr)->test('pages::scorecards.excel-export', ($this->panel)(['unit' => 'PROD-WOVEN', 'state' => 'complete']))
@@ -67,7 +69,7 @@ test('HR exports the scorecards of the period page to Excel with its unit and st
         ->and($export->format)->toBe(ReportFormat::Xlsx)
         ->and($export->status)->toBe(ExportStatus::Completed)
         ->and($export->filters)->toBe($filters)
-        ->and(ReportHarness::workbook($export)['rows'])->toBe(array_map(static fn (array $row): array => array_map(static fn (?string $cell): string => (string) $cell, array_values($row)), $expected))
+        ->and(ReportHarness::workbook($export)['rows'])->toBe(ReportHarness::asWorkbookText('scorecards', $expected))
         // W-002 has no actual (incomplete) and AR-001 is in another unit.
         ->and(exportedSubjects($export))->toEqualCanonicalizing(['W-001', 'PROD-WOVEN']);
 });
@@ -144,10 +146,12 @@ test('forged export, download, and retry actions are refused', function (): void
     $hr = $this->scenario->hr();
     $staff = $this->scenario->staff;
 
-    // No reports for the employee, even when the action is sent by hand.
+    // No reports for the employee, even when the action is sent by hand:
+    // nothing is queued and the panel explains instead of failing the page.
     Livewire::actingAs($staff)->test('pages::scorecards.excel-export', ($this->panel)())
         ->call('export', 'scorecards')
-        ->assertForbidden();
+        ->assertHasErrors('action')
+        ->assertSee('Akses Anda ke laporan ini sudah berubah');
 
     // Only the two scorecard reports can be asked for here.
     Livewire::actingAs($hr)->test('pages::scorecards.excel-export', ($this->panel)())
@@ -158,7 +162,7 @@ test('forged export, download, and retry actions are refused', function (): void
     Livewire::actingAs(AccessFixtures::userWithRole(Role::DepartmentHead, 'PROD'))
         ->test('pages::scorecards.excel-export', ($this->panel)(['unit' => 'ACC-AR']))
         ->call('export', 'scorecards')
-        ->assertForbidden();
+        ->assertHasErrors('action');
 
     expect(ReportExport::query()->count())->toBe(0);
 
@@ -192,4 +196,23 @@ test('a queued export is shown once, polled until done, and listed only on its o
     ReportExport::query()->whereKey($export->id)->update(['filters' => json_encode(['period' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'])]);
 
     $panel->call('refreshExports')->assertDontSee('Dalam antrean')->assertDontSeeHtml('wire:poll');
+});
+
+test('a poll after the account lost its reports stops with a message instead of an error page', function (): void {
+    Queue::fake();
+    $hr = $this->scenario->hr();
+
+    $panel = Livewire::actingAs($hr)->test('pages::scorecards.excel-export', ($this->panel)())
+        ->call('export', 'scorecards')
+        ->assertSeeHtml('wire:poll.5s="refreshExports"');
+
+    // HR loses every role while the export is queued.
+    RoleAssignment::query()->where('user_id', $hr->id)->delete();
+    WorkflowScenario::flushAccess();
+
+    $panel->call('refreshExports')
+        ->assertOk()
+        ->assertHasErrors('action')
+        ->assertSee('Akses Anda ke laporan ini sudah berubah')
+        ->assertDontSeeHtml('wire:poll');
 });

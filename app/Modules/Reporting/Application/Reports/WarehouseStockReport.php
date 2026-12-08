@@ -7,13 +7,14 @@ namespace App\Modules\Reporting\Application\Reports;
 use App\Modules\Production\Domain\BatchKind;
 use App\Modules\Production\Domain\LocationCategory;
 use App\Modules\Production\Infrastructure\Persistence\Models\ProductionRecord;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 
 /**
  * Stock per warehouse location category as the source reported it on each
  * as-of date: a reference snapshot, not an inventory ledger.
  */
-final class WarehouseStockReport extends ProductionBatchReport
+final class WarehouseStockReport extends ProductionBatchReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -33,6 +34,11 @@ final class WarehouseStockReport extends ProductionBatchReport
     public function columns(): array
     {
         return ['Team', 'Tanggal as-of', 'Kategori lokasi', 'Lokasi', 'Item', 'Lot', 'Satuan', 'Kuantitas', 'Sumber', 'Versi batch', 'Diekstrak'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Kuantitas'];
     }
 
     public function filters(): array

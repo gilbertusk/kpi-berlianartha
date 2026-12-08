@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\Operations\Domain\RevisionCategory;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Domain\Classification;
 
@@ -12,7 +13,7 @@ use App\Modules\Reporting\Domain\Classification;
  * Every live Design revision with its category and whether it counts as an
  * internal error.
  */
-final class DesignRevisionReport extends OperationalRecordReport
+final class DesignRevisionReport extends OperationalRecordReport implements HasNumericColumns
 {
     protected function typeKey(): string
     {
@@ -37,6 +38,11 @@ final class DesignRevisionReport extends OperationalRecordReport
     public function columns(): array
     {
         return ['Team', 'Tanggal', 'Referensi pekerjaan', 'Revisi ke-', 'Kategori', 'Kesalahan internal', 'Keterangan', 'KPI terkait', 'Sumber', 'Referensi sumber', 'Dicatat oleh'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Revisi ke-'];
     }
 
     public function filters(): array

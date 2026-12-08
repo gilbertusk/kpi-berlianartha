@@ -8,8 +8,10 @@ use App\Models\User;
 use App\Modules\PeriodAssignment\Domain\PeriodStatus;
 use App\Modules\PeriodAssignment\Infrastructure\Persistence\Models\AssessmentPeriod;
 use App\Modules\PeriodAssignment\Infrastructure\Persistence\Models\PeriodAssignment;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportFilters;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Application\ReportSupport;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Scoring\Infrastructure\Persistence\Models\ScorecardCalculationLine;
@@ -21,7 +23,7 @@ use Brick\Math\BigDecimal;
  * calculation, with the KPI score of the previous period of the same type
  * (trend) and the red-KPI flag once a threshold is approved.
  */
-final class KpiLineReport extends ScorecardBasedReport
+final class KpiLineReport extends ScorecardBasedReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -41,9 +43,14 @@ final class KpiLineReport extends ScorecardBasedReport
     public function columns(): array
     {
         return [
-            'Periode', 'Jenis subjek', 'Kode subjek', 'Nama subjek', 'Unit', 'Kode KPI', 'Nama KPI', 'Bobot', 'Target', 'Nilai terukur',
+            'Periode', 'Jenis subjek', 'Kode subjek', 'Nama subjek', 'Unit', 'Nama unit', 'Kode KPI', 'Nama KPI', 'Bobot', 'Target', 'Nilai terukur',
             'Pencapaian', 'Status data', 'Skor KPI', 'Kontribusi', 'Periode sebelumnya', 'Skor KPI periode sebelumnya', 'Di bawah ambang',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Bobot', 'Target', 'Nilai terukur', 'Pencapaian', 'Skor KPI', 'Kontribusi', 'Skor KPI periode sebelumnya'];
     }
 
     public function filters(): array
@@ -99,8 +106,8 @@ final class KpiLineReport extends ScorecardBasedReport
                     }
 
                     yield [
-                        $period?->code, $assignment->subject_type->value, $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
-                        $line->kpi_code, $line->kpi_name, $line->weight, $line->target_value, $line->measured_value, $line->achievement,
+                        $period?->code, ReportLabels::subjectType($assignment->subject_type), $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
+                        $assignment->unit_name, $line->kpi_code, $line->kpi_name, $line->weight, $line->target_value, $line->measured_value, $line->achievement,
                         $line->data_status->label(), $line->kpi_score, $line->contribution,
                         $previousPeriod?->code, $earlier[$assignment->subject_key][$line->kpi_code] ?? null,
                         $limit === null ? 'ambang belum disetujui' : ($red ? 'ya' : 'tidak'),

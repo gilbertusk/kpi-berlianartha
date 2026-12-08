@@ -50,6 +50,34 @@ new class extends GuardedPage {
     #[Reactive]
     public ?string $state = null;
 
+    /** The filters offered() was last worked out for, and its result. */
+    #[Locked]
+    public string $offeredFor = '';
+
+    /** @var array<string, string> */
+    #[Locked]
+    public array $offeredCache = [];
+
+    /**
+     * Names of the units the panel mentions, by code, as recorded in the
+     * period's own assignment snapshot (names are effective-dated).
+     *
+     * @return array<string, string>
+     */
+    #[Computed]
+    public function unitNames(): array
+    {
+        $codes = collect([$this->unit ?? '', ...$this->exports->map(fn (ReportExport $export): string => (string) ($export->filters['unit'] ?? ''))->all()])
+            ->filter()->unique()->values()->all();
+
+        return $codes === [] ? [] : PeriodAssignment::query()
+            ->where('assessment_period_id', $this->period->id)
+            ->whereIn('unit_code', $codes)
+            ->distinct()
+            ->pluck('unit_name', 'unit_code')
+            ->all();
+    }
+
     public function mount(): void
     {
         $this->authorize('viewScorecards', $this->period);
@@ -80,6 +108,22 @@ new class extends GuardedPage {
      */
     #[Computed]
     public function offered(): array
+    {
+        $key = implode('|', [$this->currentUser()->id, $this->unit ?? '', $this->state ?? '']);
+
+        if ($this->offeredFor === $key) {
+            return $this->offeredCache;
+        }
+
+        $this->offeredFor = $key;
+
+        return $this->offeredCache = $this->computeOffered();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function computeOffered(): array
     {
         if (! $this->reportScopeCoversSubject()) {
             return [];
@@ -120,13 +164,20 @@ new class extends GuardedPage {
     public function export(string $report, ExportService $exports): void
     {
         abort_unless(array_key_exists($report, self::REPORTS), 404);
-        $this->authorize('viewScorecards', $this->period);
-        Gate::authorize('reports.view');
-        abort_unless($this->reportScopeCoversSubject(), 403);
 
-        $done = $this->attempt('action', __('Ekspor masuk antrean. File muncul di daftar di bawah setelah selesai.'), function () use ($exports, $report): void {
-            $exports->request($this->selfActor(), $this->currentUser(), $report, ReportFormat::Xlsx->value, $this->filtersFor($report));
-        });
+        if (! $this->stillAllowed()) {
+            return;
+        }
+
+        try {
+            $done = $this->attempt('action', __('Ekspor masuk antrean. File muncul di daftar di bawah setelah selesai.'), function () use ($exports, $report): void {
+                $exports->request($this->selfActor(), $this->currentUser(), $report, ReportFormat::Xlsx->value, $this->filtersFor($report));
+            });
+        } catch (AuthorizationException) {
+            $this->refuse();
+
+            return;
+        }
 
         if ($done) {
             unset($this->exports);
@@ -163,8 +214,36 @@ new class extends GuardedPage {
 
     public function refreshExports(): void
     {
-        Gate::authorize('reports.view');
-        unset($this->exports);
+        // A poll after access was revoked stops with a message, not an error page.
+        if (! Gate::allows('reports.view')) {
+            $this->refuse();
+
+            return;
+        }
+
+        unset($this->exports, $this->unitNames);
+    }
+
+    /**
+     * Checks access again before an export. Access that changed after the
+     * page was opened is explained on the panel instead of an error page.
+     */
+    private function stillAllowed(): bool
+    {
+        if (Gate::allows('viewScorecards', $this->period) && Gate::allows('reports.view') && $this->reportScopeCoversSubject()) {
+            return true;
+        }
+
+        $this->refuse();
+
+        return false;
+    }
+
+    private function refuse(): void
+    {
+        $this->flash = null;
+        $this->offeredFor = '';
+        $this->addError('action', __('Akses Anda ke laporan ini sudah berubah. Muat ulang halaman.'));
     }
 
     /**
@@ -235,9 +314,10 @@ new class extends GuardedPage {
         $parts = [];
 
         if (isset($filters['unit'])) {
+            $unit = $this->unitLabel($filters['unit']);
             $parts[] = isset($filters['level'])
-                ? __('Unit :unit (tingkat :level)', ['unit' => $filters['unit'], 'level' => ReportFilters::LEVELS[$filters['level']] ?? $filters['level']])
-                : __('Unit :unit dan unit di bawahnya', ['unit' => $filters['unit']]);
+                ? __('Unit :unit (tingkat :level)', ['unit' => $unit, 'level' => ReportFilters::LEVELS[$filters['level']] ?? $filters['level']])
+                : __('Unit :unit dan unit di bawahnya', ['unit' => $unit]);
         }
 
         if (isset($filters['employee'])) {
@@ -249,6 +329,13 @@ new class extends GuardedPage {
         }
 
         return $parts === [] ? __('Semua scorecard dalam scope Anda') : implode(' · ', $parts);
+    }
+
+    private function unitLabel(string $code): string
+    {
+        $name = $this->unitNames[$code] ?? null;
+
+        return $name === null ? $code : "{$name} ({$code})";
     }
 
     private function reportLabel(string $key): string
@@ -272,6 +359,10 @@ new class extends GuardedPage {
 @endphp
 
 <div>
+    @if ($offered === [] && $errors->has('action'))
+        <x-ui.alert variant="danger" :title="$errors->first('action')" />
+    @endif
+
     @if ($offered !== [])
         <x-ui.panel id="scorecard-excel-export" :title="__('Ekspor ke Excel')" :description="__('File dibuat di latar belakang dengan laporan yang sama seperti di menu Laporan, sesuai hak akses Anda. Lembar Info mencatat periode, filter, pembuat, dan waktu pembuatan.')">
             <div class="flex flex-col gap-4">
@@ -306,8 +397,9 @@ new class extends GuardedPage {
                 @include('pages.administration.partials.feedback', ['keys' => ['action']])
 
                 @if ($exports->isNotEmpty())
-                    <div class="flex flex-col gap-2" aria-live="polite" @if ($inFlight) wire:poll.5s="refreshExports" @endif>
+                    <div class="flex flex-col gap-2" @if ($inFlight) wire:poll.5s="refreshExports" @endif>
                         <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('Ekspor terakhir periode ini') }}</h3>
+                        <p class="sr-only" aria-live="polite">{{ $inFlight ? __('Ekspor sedang dibuat.') : __('Semua ekspor di daftar ini sudah selesai diproses.') }}</p>
                         <ul role="list" class="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-700 dark:border-zinc-700">
                             @foreach ($exports as $export)
                                 <li wire:key="scorecard-export-{{ $export->public_id }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">

@@ -6,7 +6,9 @@ namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\PeriodAssignment\Domain\ApprovalStage;
 use App\Modules\PeriodAssignment\Infrastructure\Persistence\Models\PeriodAssignmentApprover;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Workflow\Domain\ReviewState;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReview;
@@ -18,7 +20,7 @@ use Carbon\CarbonImmutable;
  * approval SLA is approved (DEC-009), so the report gives the age in days
  * and does not label anything "overdue".
  */
-final class ApprovalStatusReport extends ScorecardBasedReport
+final class ApprovalStatusReport extends ScorecardBasedReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -38,6 +40,11 @@ final class ApprovalStatusReport extends ScorecardBasedReport
     public function columns(): array
     {
         return ['Periode', 'Jenis subjek', 'Kode subjek', 'Nama subjek', 'Unit', 'Status approval', 'Tahap menunggu', 'Approver tahap menunggu', 'Kekosongan approver', 'Putaran', 'Menunggu sejak (UTC)', 'Umur tunggu (hari)'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Putaran', 'Umur tunggu (hari)'];
     }
 
     public function filters(): array
@@ -82,7 +89,7 @@ final class ApprovalStatusReport extends ScorecardBasedReport
             $gap = $stage === null ? null : (($assignment->approver_gaps ?? [])[$stage->value] ?? null);
 
             yield [
-                $context->period?->code, $assignment->subject_type->value, $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
+                $context->period?->code, ReportLabels::subjectType($assignment->subject_type), $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
                 $review->state->label(), $stage?->label(), $approvers, $gap === null ? null : ApprovalStage::gapLabel($gap), (string) $review->round,
                 $stage === null ? null : $review->updated_at->format('Y-m-d H:i:s'),
                 $stage === null ? null : (string) (int) $review->updated_at->diffInDays($now),

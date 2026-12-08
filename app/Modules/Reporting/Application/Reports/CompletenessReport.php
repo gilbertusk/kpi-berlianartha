@@ -11,9 +11,11 @@ use App\Modules\ActualEvidence\Application\ActualQuery;
 use App\Modules\ActualEvidence\Domain\ActualStatus;
 use App\Modules\ActualEvidence\Infrastructure\Persistence\Models\KpiActualVersion;
 use App\Modules\IdentityAccess\Domain\Capability;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportDefinition;
 use App\Modules\Reporting\Application\ReportFilters;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Application\ReportSupport;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Target\Infrastructure\Persistence\Models\PeriodTarget;
@@ -25,7 +27,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * exactly as the completeness summary of the actuals page does, so the
  * report and that summary reconcile.
  */
-final class CompletenessReport implements ReportDefinition
+final class CompletenessReport implements HasNumericColumns, ReportDefinition
 {
     private const CHUNK = 500;
 
@@ -55,6 +57,11 @@ final class CompletenessReport implements ReportDefinition
     public function columns(): array
     {
         return ['Periode', 'Kode KPI', 'Nama KPI', 'Jenis subjek', 'Kode subjek', 'Nama subjek', 'Unit', 'Status', 'Jumlah entri', 'Entri terlambat', 'Sumber'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Jumlah entri', 'Entri terlambat'];
     }
 
     public function filters(): array
@@ -147,8 +154,8 @@ final class CompletenessReport implements ReportDefinition
                 sort($sources);
 
                 yield [
-                    $period->code, $target->kpi_code, $target->kpi_name, $target->subject_type->value, $target->subject_code, $target->subject_name,
-                    $target->unit_code, self::STATES[$state], (string) $entry['entries'], (string) $entry['late'], implode(', ', $sources),
+                    $period->code, $target->kpi_code, $target->kpi_name, ReportLabels::subjectType($target->subject_type), $target->subject_code, $target->subject_name,
+                    $target->unit_code, self::STATES[$state], (string) $entry['entries'], (string) $entry['late'], ReportLabels::actualSources($sources),
                 ];
             }
         }

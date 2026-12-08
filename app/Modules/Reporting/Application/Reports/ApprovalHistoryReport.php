@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Reporting\Application\Reports;
 
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Workflow\Domain\DecisionOutcome;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReview;
@@ -14,7 +16,7 @@ use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReviewDecisi
  * The append-only approval history: every decision with its stage, round,
  * who decided under which role, and for whom when delegated.
  */
-final class ApprovalHistoryReport extends ScorecardBasedReport
+final class ApprovalHistoryReport extends ScorecardBasedReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -34,6 +36,11 @@ final class ApprovalHistoryReport extends ScorecardBasedReport
     public function columns(): array
     {
         return ['Periode', 'Diputuskan pada (UTC)', 'Kode subjek', 'Nama subjek', 'Unit', 'Putaran', 'Tahap', 'Keputusan', 'Oleh', 'Role', 'Atas nama (delegasi)', 'Sumber grant', 'Catatan'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Putaran'];
     }
 
     public function filters(): array
@@ -65,7 +72,7 @@ final class ApprovalHistoryReport extends ScorecardBasedReport
             yield [
                 $context->period?->code, $decision->decided_at->format('Y-m-d H:i:s'), $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
                 (string) $decision->round, DecisionOutcome::stageLabel($decision->stage), $decision->outcome->label(), $decision->actor->name,
-                $decision->actor_role, $decision->actingFor?->name, $decision->grant_source, $decision->comment,
+                ReportLabels::role($decision->actor_role), $decision->actingFor?->name, ReportLabels::grantSource($decision->grant_source), $decision->comment,
             ];
         }
     }

@@ -6,6 +6,7 @@ namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\Production\Domain\BatchKind;
 use App\Modules\Production\Infrastructure\Persistence\Models\ProductionRecord;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 
 /**
@@ -13,7 +14,7 @@ use App\Modules\Reporting\Application\ReportContext;
  * its dimensions and source reference. Sums and rates are left to approved
  * KPI formulas; operators are listed as the source gave them, never rated.
  */
-final class ProductionActualsReport extends ProductionBatchReport
+final class ProductionActualsReport extends ProductionBatchReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -33,6 +34,11 @@ final class ProductionActualsReport extends ProductionBatchReport
     public function columns(): array
     {
         return ['Team', 'Tanggal', 'Shift', 'Jenis', 'Event', 'Work order', 'Produk', 'Mesin', 'Waktu', 'Satuan', 'Kuantitas', 'Reject', 'Rework/repack', 'Downtime (menit)', 'Reason code', 'Defect code', 'Sumber', 'Versi batch', 'Diekstrak'];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Kuantitas', 'Reject', 'Rework/repack', 'Downtime (menit)'];
     }
 
     public function filters(): array

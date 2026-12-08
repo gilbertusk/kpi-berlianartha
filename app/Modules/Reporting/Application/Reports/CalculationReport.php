@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Reporting\Application\Reports;
 
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Scoring\Infrastructure\Persistence\Models\ScorecardCalculation;
 
@@ -13,7 +15,7 @@ use App\Modules\Scoring\Infrastructure\Persistence\Models\ScorecardCalculation;
  * policy and engine version, fingerprints, result, and reason. This is the
  * reconciliation trail of how a score came to be.
  */
-final class CalculationReport extends ScorecardBasedReport
+final class CalculationReport extends ScorecardBasedReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -37,6 +39,11 @@ final class CalculationReport extends ScorecardBasedReport
             'Aturan scorecard', 'Referensi sign-off', 'Versi mesin', 'Policy hash', 'Input hash', 'Bobot dinilai', 'Bobot dikecualikan',
             'Σ kontribusi', 'Skor akhir', 'Rating', 'Alasan', 'Dihitung oleh',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Perhitungan #', 'Versi mesin', 'Bobot dinilai', 'Bobot dikecualikan', 'Σ kontribusi', 'Skor akhir'];
     }
 
     public function filters(): array
@@ -67,7 +74,7 @@ final class CalculationReport extends ScorecardBasedReport
             $assignment = $calculation->assignment;
 
             yield [
-                $context->period?->code, $assignment->subject_type->value, $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
+                $context->period?->code, ReportLabels::subjectType($assignment->subject_type), $assignment->subject_code, $assignment->subject_name, $assignment->unit_code,
                 (string) $calculation->sequence_number, $calculation->calculated_at->format('Y-m-d H:i:s'), $calculation->status->label(),
                 implode(' ', $calculation->blockers), $calculation->policyReference(), $calculation->policy_signoff_reference,
                 (string) $calculation->engine_version, $calculation->policy_hash, $calculation->input_hash, $calculation->counted_weight,

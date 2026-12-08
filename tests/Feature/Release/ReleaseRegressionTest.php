@@ -127,7 +127,8 @@ test('an export made before a correction keeps its file; one requested or genera
     $scoreColumn = array_search('Skor berlaku', $header, true);
     $row = collect($queuedRows)->first(fn (array $cells): bool => in_array('W-001', $cells, true));
     expect($queued->status)->toBe(ExportStatus::Completed)
-        ->and($row[$scoreColumn])->toBe($afterScore);
+        // The file holds the score as a number: 74.0000 reads back as 74.
+        ->and((float) $row[$scoreColumn])->toBe((float) $afterScore);
 
     // A new request after the correction is a new export, not the old file.
     $after = $exports->request(WorkflowScenario::actor($hr), $hr, 'scorecards', 'xlsx', $filters)->refresh();

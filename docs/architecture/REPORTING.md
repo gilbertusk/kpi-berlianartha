@@ -65,7 +65,13 @@ permintaan ──▶ queued ──▶ running ──▶ completed ──▶ expi
 
 ### Format
 
-- **Excel (.xlsx)** ditulis baris demi baris dengan streaming (openspout): sheet `Info` berisi metadata dan sheet `Data` berisi baris laporan. Semua sel berupa teks sehingga desimal tersimpan persis.
+- **Excel (.xlsx)** ditulis baris demi baris dengan streaming (openspout). Sheet `Data` (dibuka pertama) berisi baris laporan; sheet `Info` berisi metadata.
+  - **Kolom angka** (skor, bobot, target, aktual, kontribusi, kuantitas, nilai rupiah, jumlah, umur hari) ditulis sebagai sel angka sehingga bisa dijumlah, diurutkan, dan dibuat grafik. Setiap laporan menyebut kolom angkanya lewat `HasNumericColumns::numericColumns()`; test memastikan semua nama kolom itu ada di `columns()`.
+  - Nilai hanya menjadi angka bila tidak ada digit yang hilang: maksimal 14 digit signifikan (`SpreadsheetNumber`). Nilai yang lebih panjang, kosong, `N/A`, atau berupa kata tetap teks persis seperti tersimpan. Kode yang terdiri dari angka (NIK, invoice, lot, hash) tidak termasuk kolom angka sehingga nol di depan tetap ada.
+  - Format tampilan `#,##0` untuk bilangan bulat dan `#,##0.####` untuk desimal (maksimal 4 digit, tanpa nol di belakang). Pemisah ribuan dan desimal mengikuti pengaturan regional Excel pengguna.
+  - Baris judul tebal berlatar abu-abu, dibekukan, dan diberi filter; lebar kolom mengikuti judulnya (kolom nama lebih lebar).
+  - Teks tetap dinetralkan terhadap formula (`CellSanitizer`).
+- **Label.** Kode tersimpan ditampilkan sebagai kata: jenis subjek (`Pegawai`/`Unit`), tipe unit, role, sumber grant, sumber aktual, serta status dan kosakata definisi KPI. Laporan scorecard dan rincian KPI memuat kolom `Nama unit` di samping kode unit. Filter tetap memakai kode.
 - **PDF** (dompdf, A4 landscape) untuk laporan sampai 500 baris. PDF disusun di memori, sehingga laporan besar ditolak dengan saran memakai Excel.
 
 ### Metadata pada setiap ekspor

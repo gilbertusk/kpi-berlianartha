@@ -7,6 +7,7 @@ namespace App\Modules\Reporting\Application\Reports;
 use App\Models\User;
 use App\Modules\IdentityAccess\Application\UnitScope;
 use App\Modules\IdentityAccess\Domain\Capability;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportDefinition;
 use App\Modules\Reporting\Application\ReportFilters;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
  * the correction queue) and of those that may read individual scorecards
  * (HR, Auditor); never about the reader's own results.
  */
-final class CorrectionReport implements ReportDefinition
+final class CorrectionReport implements HasNumericColumns, ReportDefinition
 {
     public function __construct(
         private readonly ReportSupport $support,
@@ -53,6 +54,11 @@ final class CorrectionReport implements ReportDefinition
             'Periode', 'Diminta pada (UTC)', 'Kode KPI', 'Kode subjek', 'Unit', 'Nilai berlaku', 'Versi berlaku', 'Nilai diminta', 'Alasan',
             'Referensi bukti', 'Status', 'Diminta oleh', 'Diputuskan oleh', 'Diputuskan pada (UTC)', 'Catatan keputusan', 'Versi baru',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Nilai berlaku', 'Versi berlaku', 'Nilai diminta', 'Versi baru'];
     }
 
     public function filters(): array

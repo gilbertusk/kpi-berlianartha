@@ -6,7 +6,9 @@ namespace App\Modules\Reporting\Application\Reports;
 
 use App\Modules\PeriodAssignment\Domain\Coverage;
 use App\Modules\PeriodAssignment\Infrastructure\Persistence\Models\PeriodAssignment;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
+use App\Modules\Reporting\Application\ReportLabels;
 use App\Modules\Reporting\Domain\Classification;
 use App\Modules\Workflow\Application\WorkflowService;
 use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReview;
@@ -17,7 +19,7 @@ use App\Modules\Workflow\Infrastructure\Persistence\Models\ScorecardReview;
  * approval state. One row per subject, the same rows as the reconciliation
  * list on the scorecard page.
  */
-final class ScorecardReport extends ScorecardBasedReport
+final class ScorecardReport extends ScorecardBasedReport implements HasNumericColumns
 {
     public function key(): string
     {
@@ -37,10 +39,15 @@ final class ScorecardReport extends ScorecardBasedReport
     public function columns(): array
     {
         return [
-            'Periode', 'Jenis subjek', 'Kode subjek', 'Nama subjek', 'Unit', 'Tipe unit', 'Template', 'Status perhitungan', 'Perhitungan #',
+            'Periode', 'Jenis subjek', 'Kode subjek', 'Nama subjek', 'Unit', 'Nama unit', 'Tipe unit', 'Template', 'Status perhitungan', 'Perhitungan #',
             'Skor hasil perhitungan', 'Rating hasil perhitungan', 'Skor berlaku', 'Rating berlaku', 'Dikalibrasi', 'Status approval', 'Putaran',
             'Aturan scorecard', 'Input hash',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Perhitungan #', 'Skor hasil perhitungan', 'Skor berlaku', 'Putaran'];
     }
 
     public function filters(): array
@@ -87,8 +94,8 @@ final class ScorecardReport extends ScorecardBasedReport
                         : ['score' => $calculation->final_score, 'rating_label' => $calculation->rating_label, 'adjusted' => false]);
 
                 yield [
-                    $period?->code, $assignment->subject_type->value, $assignment->subject_code, $assignment->subject_name,
-                    $assignment->unit_code, $assignment->unit_type,
+                    $period?->code, ReportLabels::subjectType($assignment->subject_type), $assignment->subject_code, $assignment->subject_name,
+                    $assignment->unit_code, $assignment->unit_name, ReportLabels::unitType($assignment->unit_type),
                     $assignment->template_code === null ? null : "{$assignment->template_code}@{$assignment->template_version_number}",
                     $this->statuses()[$state], $calculation === null ? null : (string) $calculation->sequence_number,
                     $calculation?->final_score, $calculation?->rating_label,

@@ -6,6 +6,7 @@ namespace App\Modules\Reporting\Application\Reports;
 
 use App\Models\User;
 use App\Modules\IdentityAccess\Application\UnitScope;
+use App\Modules\Reporting\Application\HasNumericColumns;
 use App\Modules\Reporting\Application\ReportContext;
 use App\Modules\Reporting\Application\ReportDefinition;
 use App\Modules\Reporting\Application\ReportFilters;
@@ -23,7 +24,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * outstanding action is past its due date. Overdue is a fact of the due
  * date the team set, not of an SLA.
  */
-final class CorrectiveActionReport implements ReportDefinition
+final class CorrectiveActionReport implements HasNumericColumns, ReportDefinition
 {
     public function __construct(
         private readonly ReportSupport $support,
@@ -51,6 +52,11 @@ final class CorrectiveActionReport implements ReportDefinition
             'Unit', 'Tanggal review', 'Masalah', 'Kode penyebab', 'KPI terdampak', 'Tindakan', 'PIC', 'Tenggat', 'Prioritas', 'Status',
             'Melewati tenggat', 'Hari melewati tenggat', 'Penyelesaian dilaporkan (UTC)', 'Diverifikasi oleh', 'Ditutup pada (UTC)',
         ];
+    }
+
+    public function numericColumns(): array
+    {
+        return ['Hari melewati tenggat'];
     }
 
     public function filters(): array
